@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/crowd"
+
+import {
+  "moonbitstack/moonmath",
+  "moonbitstack/moonpath/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Crowd {
+  agents : Array[@spec.CrowdAgent]
+}
+pub fn Crowd::new(Array[@spec.CrowdAgent]) -> Self
+pub fn Crowd::step(Self, Float, &@spec.AvoidanceModel) -> Unit
+
+pub struct OrcaAvoidance {
+  time_horizon : Float
+}
+pub fn OrcaAvoidance::new(time_horizon? : Float) -> Self
+pub impl @spec.AvoidanceModel for OrcaAvoidance
+
+// Type aliases
+
+// Traits

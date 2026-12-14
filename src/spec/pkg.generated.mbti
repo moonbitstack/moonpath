@@ -1,0 +1,52 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/spec"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CrowdAgent {
+  id : Int32
+  mut pos : @moonmath.Vec2
+  mut vel : @moonmath.Vec2
+  pref_vel : @moonmath.Vec2
+  radius : Float
+  max_speed : Float
+}
+
+pub struct DefaultAreaCost {
+}
+pub fn DefaultAreaCost::new() -> Self
+pub impl AreaCostFilter for DefaultAreaCost
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NavMesh {
+  polys : Array[NavPoly]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NavPoly {
+  id : Int32
+  verts : Array[@moonmath.Vec3]
+  neighbors : Array[Int32]
+  area : Int32
+  center : @moonmath.Vec3
+}
+
+// Type aliases
+
+// Traits
+pub(open) trait AreaCostFilter {
+  fn cost(Self, Int32) -> Double
+}
+
+pub(open) trait AvoidanceModel {
+  fn compute_velocity(Self, CrowdAgent, ArrayView[CrowdAgent], Float) -> @moonmath.Vec2
+}

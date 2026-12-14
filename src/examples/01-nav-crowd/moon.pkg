@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonpath",
+  "moonbitstack/moonmath",
+}
+
+pkgtype(kind: "executable")

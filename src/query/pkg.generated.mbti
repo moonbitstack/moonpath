@@ -1,0 +1,22 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/query"
+
+import {
+  "moonbitstack/moonmath",
+  "moonbitstack/moonpath/spec",
+}
+
+// Values
+pub fn find_poly(@spec.NavMesh, @moonmath.Vec3) -> Int32?
+
+pub fn find_poly_path(@spec.NavMesh, Int32, Int32, filter? : &@spec.AreaCostFilter) -> Array[Int32]?
+
+pub fn smooth_funnel(@spec.NavMesh, ArrayView[Int32], @moonmath.Vec3, @moonmath.Vec3) -> Array[@moonmath.Vec3]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

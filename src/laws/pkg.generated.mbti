@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/laws"
+
+// Values
+pub fn law_agent_radius_pos(Int32) -> Bool
+
+pub fn law_grid_index_bounds(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_path_len_bound(Int32, Int32) -> Bool
+
+pub fn law_poly_min_verts(Int32) -> Bool
+
+pub fn law_voxel_cell_nonneg(Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

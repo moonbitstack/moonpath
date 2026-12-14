@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/build"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonpath/spec",
+}
+
+// Values
+pub fn build_grid_navmesh(Int32, Int32, Float, Array[(Int32, Int32)]) -> @spec.NavMesh
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct VoxelConfig {
+  cell_size : Float
+  cell_height : Float
+  walkable_slope_deg : Float
+}
+
+// Type aliases
+
+// Traits

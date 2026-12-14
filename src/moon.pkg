@@ -1,0 +1,10 @@
+import {
+  "moonbitstack/moonpath/spec",
+  "moonbitstack/moonpath/build",
+  "moonbitstack/moonpath/query",
+  "moonbitstack/moonmath",
+}
+
+import {
+  "moonbitstack/moonpath/crowd",
+} for "test"
