@@ -61,5 +61,5 @@ pub fn law_grid_index_bounds(
   proof_ensure: res => res,
 } {
   let sum = r + c
-  sum >= 0 && sum <= (rows - 1) + (cols - 1)
+  sum >= 0 && sum <= rows - 1 + (cols - 1)
 }
