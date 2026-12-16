@@ -15,3 +15,7 @@ test "readme_quick_start" {
   assert_true(path.length() >= 4)
 }
 ```
+
+## Conformance
+
+- Grid/NavMesh A*, Theta*, JPS, and ORCA collision-avoidance invariants proved in `src/laws` (`moon prove src/laws`) and checked via `scripts/verify_path_ref.py`.
