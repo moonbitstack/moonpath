@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/examples/browser"
+
+// Values
+pub fn crowd_step(String, Double, Double) -> String
+
+pub fn route(Int32, Int32, Double, String, Double, Double, Double, Double) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

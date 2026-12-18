@@ -1,0 +1,13 @@
+pkgtype(kind: "foreign_library")
+
+import {
+  "moonbitstack/moonpath",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonpath/crowd",
+  "moonbitstack/moonpath/query",
+  "moonbitstack/moonpath/spec",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
