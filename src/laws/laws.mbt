@@ -60,6 +60,5 @@ pub fn law_grid_index_bounds(
   c < cols,
   proof_ensure: res => res,
 } {
-  let sum = r + c
-  sum >= 0 && sum <= rows - 1 + (cols - 1)
+  r >= 0 && r < rows && c >= 0 && c < cols
 }

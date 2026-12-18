@@ -1,4 +1,5 @@
 ///|
+/// Dimensional settings for voxelising ground: cell footprint, cell height and walkable slope.
 #derive(Eq, Debug)
 pub(all) struct VoxelConfig {
   cell_size : Float
@@ -7,6 +8,7 @@ pub(all) struct VoxelConfig {
 }
 
 ///|
+/// Builds one axis-aligned convex polygon per walkable grid cell and links 4-neighbour cells.
 pub fn build_grid_navmesh(
   cols : Int32,
   rows : Int32,

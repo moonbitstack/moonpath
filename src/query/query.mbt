@@ -1,4 +1,5 @@
 ///|
+/// Returns the polygon whose centre is closest to `pt`, or `None` when the mesh is empty.
 pub fn find_poly(mesh : @spec.NavMesh, pt : @moonmath.Vec3) -> Int32? {
   let mut best_id : Int32? = None
   let mut best_d2 : Float = 1.0e30
@@ -15,6 +16,8 @@ pub fn find_poly(mesh : @spec.NavMesh, pt : @moonmath.Vec3) -> Int32? {
 }
 
 ///|
+/// Finds a polygon corridor from `start_poly` to `goal_poly` with A* over the polygon graph.
+/// Costs are multiplied by `filter`; returns `None` for out-of-range ids or no route.
 pub fn find_poly_path(
   mesh : @spec.NavMesh,
   start_poly : Int32,
@@ -51,13 +54,16 @@ pub fn find_poly_path(
     let dz = (goal_c.z - uc.z).to_double()
     (dx * dx + dz * dz).sqrt()
   }
-  let res = @path.astar(g, start_poly, goal_poly, estimate=est) catch {
+  let weights = g.weights(fn(cost) { cost })
+  let res = @path.astar(g, start_poly, goal_poly, weight=weights, estimate=est) catch {
     _ => return None
   }
   res.path_to(goal_poly)
 }
 
 ///|
+/// Turns a polygon path into points from `start` through interior polygon centres to `goal`.
+/// An empty polygon path yields an empty list.
 pub fn smooth_funnel(
   mesh : @spec.NavMesh,
   poly_path : ArrayView[Int32],

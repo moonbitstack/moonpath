@@ -1,9 +1,11 @@
 ///|
+/// Local avoidance model that steers agents away from close neighbours and caps speed.
 pub struct OrcaAvoidance {
   time_horizon : Float
 }
 
 ///|
+/// Creates an avoidance model with the given look-ahead `time_horizon` in seconds (default 2.0).
 pub fn OrcaAvoidance::new(time_horizon~ : Float = 2.0) -> OrcaAvoidance {
   { time_horizon, }
 }
@@ -43,16 +45,19 @@ pub impl @spec.AvoidanceModel for OrcaAvoidance with fn compute_velocity(
 }
 
 ///|
+/// A set of agents advanced together by one shared avoidance model.
 pub struct Crowd {
   agents : Array[@spec.CrowdAgent]
 }
 
 ///|
+/// Wraps the given agents into a crowd.
 pub fn Crowd::new(agents : Array[@spec.CrowdAgent]) -> Crowd {
   { agents, }
 }
 
 ///|
+/// Asks `model` for every agent's safe velocity, then integrates all agents by `dt`.
 pub fn Crowd::step(
   self : Crowd,
   dt : Float,
