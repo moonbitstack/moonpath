@@ -135,6 +135,8 @@ def check_assets_js():
     for token in ("moonpath_route", "moonpath_crowd_step", "loadEngine", "moonpath:theme", "requestAnimationFrame"):
         check(token in demo, f"demo.js: missing engine or canvas token {token}")
     check("moonpath_route" not in prims and "moonpath_crowd_step" not in prims, "demo-primitives.js: engine calls belong in demo.js")
+    check("CROWD_STONES" in prims and "drawStonesLight" in prims and "drawHazardDark" in prims, "demo-primitives.js: missing colony stones preset or stone renderer")
+    check("CROWD_STONES" in demo and "state.obstacles" in demo and "drawStonesLight(ctx, m, state.blockedSet)" in demo and "drawHazardDark(ctx, m, state.blockedSet)" in demo, "demo.js: colony plate must draw its stones and pass them to the engine")
     check("astar" not in (demo + prims).lower() and "funnel" not in (demo + prims).lower(), "demo: pathfinding logic must live in the compiled engine")
     check('new URL("engine/moonpath.js"' not in demo + prims, "demo: engine URL must be resolved by site.js")
     api_js = read(DOCS / "assets" / "api.js")
@@ -250,6 +252,7 @@ def check_repo_wiring():
     check('#export_name("moonpath_route")' in pkg_text and '#export_name("moonpath_crowd_step")' in pkg_text, "browser exports missing")
     core = "\n".join(read(p) for p in (ROOT / "src").rglob("*.mbt") if "examples" not in p.parts)
     check("moonpath_route" not in core and "moonpath_crowd_step" not in core, "browser glue must not leak into the library")
+    check("obstacles : String" in pkg_text and "max_speed: 0.0" in pkg_text, "browser glue must accept static obstacle records for the crowd step")
     workflow = read(ROOT / ".github" / "workflows" / "docs.yml") if (ROOT / ".github" / "workflows" / "docs.yml").exists() else ""
     check(bool(workflow), ".github/workflows/docs.yml missing")
     for token in ("name: Docs", "ubuntu-26.04", "actions/configure-pages@v6", "actions/upload-pages-artifact@v5", "actions/deploy-pages@v5",

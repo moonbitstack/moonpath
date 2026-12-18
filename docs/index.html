@@ -315,7 +315,7 @@ assert_eq(path.length(), 13)</pre>
             </span>
           </div>
           <div class="canvas-shell">
-            <canvas id="crowd-canvas" class="demo-canvas" data-demo="crowd" aria-label="Interactive colony: move the pointer and watch agents keep separation" data-zh-aria-label="交互蚁群：移动指针，观察个体保持间隔"></canvas>
+            <canvas id="crowd-canvas" class="demo-canvas" data-demo="crowd" aria-label="Interactive colony: move the pointer and watch agents steer around six stones while keeping separation" data-zh-aria-label="交互蚁群：移动指针，观察个体绕过六块石头并保持间隔"></canvas>
           </div>
           <div class="demo-foot">
             <span><span class="only-light" data-zh="移动指针 &middot; 半平面为红色虚线">Move pointer &middot; half-planes dashed red</span><span class="only-dark" data-zh="移动指针 &middot; 半平面琥珀虚线">Move pointer &middot; half-planes dashed amber</span></span>
@@ -323,8 +323,8 @@ assert_eq(path.length(), 13)</pre>
           </div>
           <p class="engine-msg" role="status"></p>
         </div>
-        <p class="plate-caption only-light"><b>Fig. 2</b> Nine foragers follow the sugar cube. Each leaves a fading fluorescent trace; the dashed line is the nearest velocity-obstacle half-plane.</p>
-        <p class="plate-caption only-dark"><b>Note.</b> Every frame calls <code>moonpath_crowd_step</code> in the compiled library; the page only draws the returned state.</p>
+        <p class="plate-caption only-light"><b>Fig. 2</b> Nine foragers follow the sugar cube around six hatched stones. Each leaves a fading fluorescent trace; the dashed line is the nearest velocity-obstacle half-plane.</p>
+        <p class="plate-caption only-dark"><b>Note.</b> Every frame calls <code>moonpath_crowd_step</code> in the compiled library; the six perimeter stones ride along as stationary agents, and the page only draws the returned state.</p>
       </div>
       <div class="crowd-copy">
         <p class="tagline"><b>04</b> <span class="only-light" data-zh="第 04 条 &mdash; 蚁群">Entry 04 &mdash; the colony</span><span class="only-dark" data-zh="扇区 &mdash; 间隔标准">Sector &mdash; separation standard</span></p>

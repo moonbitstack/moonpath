@@ -11,6 +11,7 @@
     slalom: "3,0;3,1;3,2;3,3;3,4;3,5;7,3;7,4;7,5;7,6;7,7;7,8;11,0;11,1;11,2;11,3;11,4;11,5",
     pillars: "4,2;4,3;4,6;4,7;8,0;8,1;8,4;8,5;8,6;11,6;11,7;12,2;12,3",
   };
+  const CROWD_STONES = "3,0;11,0;2,4;12,4;4,8;10,8";
   const DEFAULT_GOAL = { x: 13.5, z: 7.5 };
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -582,6 +583,7 @@
 
 
   window.MoonpathDemoPrimitives = {
+    CROWD_STONES: CROWD_STONES,
     COLS: COLS,
     ROWS: ROWS,
     START: START,

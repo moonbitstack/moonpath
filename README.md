@@ -118,7 +118,7 @@ test "readme_crowd_step" {
 ## Examples in the repository
 
 - `src/examples/01-nav-crowd` — builds a walled field, prints the polygon count and the path length.
-- `src/examples/browser` — exports the compiled engine (`moonpath_route` and `moonpath_crowd_step`) used by the interactive plates on the documentation site.
+- `src/examples/browser` — exports the compiled engine (`moonpath_route` and `moonpath_crowd_step`) used by the interactive plates on the documentation site; `moonpath_crowd_step` also takes static obstacle records so the avoidance model steers around stones.
 
 ## License
 

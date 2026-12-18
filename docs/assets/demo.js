@@ -3,7 +3,7 @@
   "use strict";
 
   const P = window.MoonpathDemoPrimitives;
-  const { COLS, ROWS, START, PRESETS, DEFAULT_GOAL, reduceMotion, LIGHT, DARK, fitCanvas, mapRect, blockedSetOf, nearestWalkable, pathLength, samplePath, setReadout, drawAnt, drawSugar, drawRegMarks, drawGridCells, drawStonesLight, drawReticle, drawRadarBase, drawHazardDark, tracePoly, drawCorridor, drawBrackets, drawFieldOn } = P;
+  const { COLS, ROWS, START, PRESETS, CROWD_STONES, DEFAULT_GOAL, reduceMotion, LIGHT, DARK, fitCanvas, mapRect, blockedSetOf, nearestWalkable, pathLength, samplePath, setReadout, drawAnt, drawSugar, drawRegMarks, drawGridCells, drawStonesLight, drawReticle, drawRadarBase, drawHazardDark, tracePoly, drawCorridor, drawBrackets, drawFieldOn } = P;
   let engine = null;
 
   /* ---------------- field demo ---------------- */
@@ -139,6 +139,7 @@
     const agents = state.agents;
     if (theme === "dark") {
       drawRadarBase(ctx, w, h, m, now, { rings: true, grid: true, tags: false });
+      drawHazardDark(ctx, m, state.blockedSet);
       const target = state.target;
       drawReticle(ctx, ox + Math.max(0.4, Math.min(COLS - 0.4, target.x)) * s, oy + Math.max(0.4, Math.min(ROWS - 0.4, target.z)) * s, s * 0.23, now, DARK.amber);
       // closest pair annotation
@@ -228,6 +229,7 @@
     // Light colony plate
     ctx.fillStyle = LIGHT.bg; ctx.fillRect(0, 0, w, h);
     drawGridCells(ctx, m);
+    drawStonesLight(ctx, m, state.blockedSet);
     const target = state.target;
     const pulse = reduceMotion ? 0.5 : (Math.sin(now * 0.004) + 1) / 2;
     drawSugar(ctx, ox + Math.max(0.4, Math.min(COLS - 0.4, target.x)) * s, oy + Math.max(0.4, Math.min(ROWS - 0.4, target.z)) * s, Math.max(4.6, s * 0.14), pulse);
@@ -301,6 +303,11 @@
       gap: 0,
       avg: 0,
       steps: 0,
+      blockedSet: blockedSetOf(CROWD_STONES),
+      obstacles: CROWD_STONES.split(";").map(function (k) {
+        const p = k.split(",").map(Number);
+        return (p[0] + 0.5).toFixed(1) + "," + (p[1] + 0.5).toFixed(1) + ",1.5";
+      }).join(";"),
       target: { x: 7.5, z: 4.5 },
       pointerActive: false,
       pointerX: 7.5,
@@ -333,14 +340,21 @@
       const m = mapRect(dims.w, dims.h);
       return { x: (x - m.ox) / m.s, z: (y - m.oy) / m.s };
     }
+    function keepClear(p) {
+      const cx = Math.max(0, Math.min(COLS - 1, Math.floor(p.x)));
+      const cz = Math.max(0, Math.min(ROWS - 1, Math.floor(p.z)));
+      if (!state.blockedSet.has(cx + "," + cz)) return p;
+      const w = nearestWalkable(state, cx, cz);
+      return { x: w.x + 0.5, z: w.z + 0.5 };
+    }
     function chooseTarget(now) {
       if (state.pointerActive && now < state.pointerUntil) {
-        return { x: state.pointerX, z: state.pointerZ };
+        return keepClear({ x: state.pointerX, z: state.pointerZ });
       }
-      return {
+      return keepClear({
         x: 7.5 + 4.2 * Math.sin(now * 0.00035),
         z: 4.5 + 2.6 * Math.cos(now * 0.00052),
-      };
+      });
     }
     function step(now, dt) {
       state.target = chooseTarget(now);
@@ -356,7 +370,7 @@
       });
       let out = "";
       try {
-        out = engine.moonpath_crowd_step(records.join(";"), dt, 2.0);
+        out = engine.moonpath_crowd_step(records.join(";"), dt, 2.0, state.obstacles);
       } catch (err) {
         return;
       }
