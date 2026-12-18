@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23f8f4e8' stroke='%2313160f' stroke-width='5'/%3E%3Cpath d='M14 44C20 24 30 48 38 32S50 22 54 26' fill='none' stroke='%23ee4a28' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='26' r='5' fill='%23b9f23c' stroke='%2313160f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/layout.css">
+<script src="assets/site.js"></script>
+<script src="assets/demo-primitives.js" defer></script>
+<script src="assets/demo.js" defer></script>
+{{EXTRA_HEAD}}
+</head>
+<body id="top" class="page page-{{PAGE}}">
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+<div class="top-strip" aria-hidden="true">
+  <div class="wrap top-strip-in">
+    <span class="only-light ink-legend"><em>Inks</em><i></i><i></i><i></i></span>
+    <span class="only-light">Field guide N&ordm; 04 &mdash; Formicidae / Swarm Robotics</span>
+    <span class="only-light">Vol. 01 &middot; Plate I&ndash;IV &middot; 2026</span>
+    <span class="only-dark">Low altitude corridor control &middot; Sector 04</span>
+    <span class="only-dark"><span class="led">Radar online</span> &middot; Freq <b>121.500</b> &middot; Traffic <b>10</b> &middot; UTC <b id="utc-clock">00:00:00</b></span>
+    <span class="only-dark">All four targets <b>online</b></span>
+  </div>
+</div>
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <a class="brand" href="./index.html" aria-label="moonpath home" data-zh-aria-label="moonpath 首页">
+      <img class="brand-mark" src="assets/logo.svg" alt="" width="38" height="38">
+      <span class="brand-text">
+        <b class="brand-word only-light">moonpath</b>
+        <b class="brand-word only-dark">MOONPATH</b>
+        <small class="brand-sub only-light">Field guide &middot; navigation for MoonBit</small>
+        <small class="brand-sub only-dark">Navigation control &middot; NavMesh / Funnel / ORCA</small>
+      </span>
+    </a>
+    <nav class="mainnav" aria-label="Primary" data-zh-aria-label="主导航">
+      <a data-nav="index" href="./index.html"><span class="nav-num only-light">01</span><span data-zh="总览">Overview</span></a>
+      <a data-nav="guide" href="./guide.html"><span class="nav-num only-light">02</span><span data-zh="指南">Guide</span></a>
+      <a data-nav="api" href="./api.html"><span class="nav-num only-light">03</span><span data-zh="参考">API</span></a>
+      <a data-nav="playground" href="./playground.html"><span class="nav-num only-light">04</span><span data-zh="演示台">Playground</span></a>
+    </nav>
+    <div class="tools">
+      <div class="langtoggle" role="group" aria-label="Language" data-zh-aria-label="语言">
+        <button type="button" data-lang-set="en">EN</button><button type="button" data-lang-set="zh">中</button>
+      </div>
+      <div class="theme-control">
+        <button class="tool-btn" id="theme-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" data-zh-aria-label="主题与时段">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+          <span data-zh="阅览室">Reading room</span>
+        </button>
+        <div class="theme-panel" id="theme-panel" hidden>
+          <div class="theme-panel-head"><span data-zh="阅览室">Reading room</span><small data-zh="主题与时段">Theme &amp; hours</small></div>
+          <div class="theme-grid" role="radiogroup" aria-label="Theme" data-zh-aria-label="主题">
+            <button class="opt" type="button" role="radio" aria-checked="true" data-theme-opt="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M7 16.5h6M10 13.5v3M6 8h8"/></svg><span><b data-zh="跟随系统">Follow system</b><small data-zh="匹配系统明暗">Match OS preference</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="light"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></svg><span><b data-zh="白天图鉴">Light paper</b><small data-zh="Ant Trail 纸本图鉴">Ant Trail field guide</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16.2 12.2A7.2 7.2 0 0 1 7.8 3.8a7.4 7.4 0 1 0 8.4 8.4z"/></svg><span><b data-zh="夜间雷达">Dark radar</b><small data-zh="Flight Strips 雷达操作台">Flight Strips operations room</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="scheduled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg><span><b data-zh="定时切换">Scheduled</b><small data-zh="07:00–19:00 亮色，其余暗色">Light 07:00–19:00, dark otherwise</small></span></button>
+          </div>
+          <div class="tzblock">
+            <label for="tz-input"><span data-zh="IANA 时区">IANA time zone</span><span data-zh="用于定时主题">for scheduled theme</span></label>
+            <div class="tzcombo">
+              <input id="tz-input" type="text" role="combobox" aria-expanded="false" aria-controls="tz-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="IANA time zone" data-zh-aria-label="IANA 时区">
+              <ul class="tzlist" id="tz-list" role="listbox" aria-label="IANA time zones" data-zh-aria-label="IANA 时区列表" hidden></ul>
+            </div>
+            <p class="tz-hint" data-zh="定时主题在所选时区 07:00–19:00 使用亮色纸本，其余时间使用暗色雷达。手动切换会保存在本次会话中。">Scheduled theme uses the light field guide from 07:00 to 19:00 in the chosen zone and the dark radar room otherwise. Manual choices persist for this session.</p>
+          </div>
+        </div>
+      </div>
+      <a class="repo-link" href="https://github.com/moonbitstack/moonpath" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.52.56.83 1.28.83 2.15 0 3.08-1.88 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span data-zh="仓库">Repository</span>
+      </a>
+    </div>
+  </div>
+</header>

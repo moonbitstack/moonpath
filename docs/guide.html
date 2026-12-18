@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonpath — Field guide</title>
+<meta name="description" content="A progressive guide to moonpath: build a NavMesh, query corridors, tune area cost, step a crowd, and check proved invariants.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23f8f4e8' stroke='%2313160f' stroke-width='5'/%3E%3Cpath d='M14 44C20 24 30 48 38 32S50 22 54 26' fill='none' stroke='%23ee4a28' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='26' r='5' fill='%23b9f23c' stroke='%2313160f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/layout.css">
+<script src="assets/site.js"></script>
+<script src="assets/demo-primitives.js" defer></script>
+<script src="assets/demo.js" defer></script>
+
+</head>
+<body id="top" class="page page-guide">
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+<div class="top-strip" aria-hidden="true">
+  <div class="wrap top-strip-in">
+    <span class="only-light ink-legend"><em>Inks</em><i></i><i></i><i></i></span>
+    <span class="only-light">Field guide N&ordm; 04 &mdash; Formicidae / Swarm Robotics</span>
+    <span class="only-light">Vol. 01 &middot; Plate I&ndash;IV &middot; 2026</span>
+    <span class="only-dark">Low altitude corridor control &middot; Sector 04</span>
+    <span class="only-dark"><span class="led">Radar online</span> &middot; Freq <b>121.500</b> &middot; Traffic <b>10</b> &middot; UTC <b id="utc-clock">00:00:00</b></span>
+    <span class="only-dark">All four targets <b>online</b></span>
+  </div>
+</div>
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <a class="brand" href="./index.html" aria-label="moonpath home" data-zh-aria-label="moonpath 首页">
+      <img class="brand-mark" src="assets/logo.svg" alt="" width="38" height="38">
+      <span class="brand-text">
+        <b class="brand-word only-light">moonpath</b>
+        <b class="brand-word only-dark">MOONPATH</b>
+        <small class="brand-sub only-light">Field guide &middot; navigation for MoonBit</small>
+        <small class="brand-sub only-dark">Navigation control &middot; NavMesh / Funnel / ORCA</small>
+      </span>
+    </a>
+    <nav class="mainnav" aria-label="Primary" data-zh-aria-label="主导航">
+      <a data-nav="index" href="./index.html"><span class="nav-num only-light">01</span><span data-zh="总览">Overview</span></a>
+      <a data-nav="guide" aria-current="page" href="./guide.html"><span class="nav-num only-light">02</span><span data-zh="指南">Guide</span></a>
+      <a data-nav="api" href="./api.html"><span class="nav-num only-light">03</span><span data-zh="参考">API</span></a>
+      <a data-nav="playground" href="./playground.html"><span class="nav-num only-light">04</span><span data-zh="演示台">Playground</span></a>
+    </nav>
+    <div class="tools">
+      <div class="langtoggle" role="group" aria-label="Language" data-zh-aria-label="语言">
+        <button type="button" data-lang-set="en">EN</button><button type="button" data-lang-set="zh">中</button>
+      </div>
+      <div class="theme-control">
+        <button class="tool-btn" id="theme-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" data-zh-aria-label="主题与时段">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+          <span data-zh="阅览室">Reading room</span>
+        </button>
+        <div class="theme-panel" id="theme-panel" hidden>
+          <div class="theme-panel-head"><span data-zh="阅览室">Reading room</span><small data-zh="主题与时段">Theme &amp; hours</small></div>
+          <div class="theme-grid" role="radiogroup" aria-label="Theme" data-zh-aria-label="主题">
+            <button class="opt" type="button" role="radio" aria-checked="true" data-theme-opt="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M7 16.5h6M10 13.5v3M6 8h8"/></svg><span><b data-zh="跟随系统">Follow system</b><small data-zh="匹配系统明暗">Match OS preference</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="light"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></svg><span><b data-zh="白天图鉴">Light paper</b><small data-zh="Ant Trail 纸本图鉴">Ant Trail field guide</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16.2 12.2A7.2 7.2 0 0 1 7.8 3.8a7.4 7.4 0 1 0 8.4 8.4z"/></svg><span><b data-zh="夜间雷达">Dark radar</b><small data-zh="Flight Strips 雷达操作台">Flight Strips operations room</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="scheduled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg><span><b data-zh="定时切换">Scheduled</b><small data-zh="07:00–19:00 亮色，其余暗色">Light 07:00–19:00, dark otherwise</small></span></button>
+          </div>
+          <div class="tzblock">
+            <label for="tz-input"><span data-zh="IANA 时区">IANA time zone</span><span data-zh="用于定时主题">for scheduled theme</span></label>
+            <div class="tzcombo">
+              <input id="tz-input" type="text" role="combobox" aria-expanded="false" aria-controls="tz-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="IANA time zone" data-zh-aria-label="IANA 时区">
+              <ul class="tzlist" id="tz-list" role="listbox" aria-label="IANA time zones" data-zh-aria-label="IANA 时区列表" hidden></ul>
+            </div>
+            <p class="tz-hint" data-zh="定时主题在所选时区 07:00–19:00 使用亮色纸本，其余时间使用暗色雷达。手动切换会保存在本次会话中。">Scheduled theme uses the light field guide from 07:00 to 19:00 in the chosen zone and the dark radar room otherwise. Manual choices persist for this session.</p>
+          </div>
+        </div>
+      </div>
+      <a class="repo-link" href="https://github.com/moonbitstack/moonpath" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.52.56.83 1.28.83 2.15 0 3.08-1.88 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span data-zh="仓库">Repository</span>
+      </a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb" data-zh-aria-label="面包屑"><a href="./index.html" data-zh="总览">Overview</a><span>/</span><span data-zh="指南">Guide</span></nav>
+      <p class="tagline"><b>02</b> <span class="only-light" data-zh="递进式指南 &mdash; 从一枚标本开始">Progressive guide &mdash; start with one specimen</span><span class="only-dark" data-zh="递进手册 &mdash; 从一条航线开始">Progressive manual &mdash; start with one route</span></p>
+      <h1 class="display only-light" data-zh="把整座蚁群<em>走一遍。</em>">Walk the whole <em>colony.</em></h1>
+      <h1 class="display only-dark" data-zh="把整条航线<span class=&quot;mint&quot;>飞一遍。</span>">Fly the whole <span class="mint">route.</span></h1>
+      <p class="lead" data-zh="五个小节，从建出一张 5&times;5 的导航网格开始，到查询走廊、调整区域代价、推进蚁群，最后检查已证不变量。每段代码都可以直接编过，输出来自实际运行。">
+        Five short sections take you from a 5&times;5 navigation mesh to corridor queries, custom area cost, a crowd step, and the proved invariants. Every listing compiles as written, and every output comes from a real run.
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap page-shell">
+    <div class="guide-layout">
+      <aside class="toc" aria-label="Guide sections" data-zh-aria-label="指南小节">
+        <p class="toc-title" data-zh="章节">Contents</p>
+        <ol class="toc-list">
+          <li><a href="#step-install"><b>01</b><span data-zh="安装并搭出网格">Install &amp; build a mesh</span></a></li>
+          <li><a href="#step-query"><b>02</b><span data-zh="查询走廊">Query a corridor</span></a></li>
+          <li><a href="#step-cost"><b>03</b><span data-zh="自定义区域代价">Tune area cost</span></a></li>
+          <li><a href="#step-crowd"><b>04</b><span data-zh="推进蚁群">Step a crowd</span></a></li>
+          <li><a href="#step-laws"><b>05</b><span data-zh="检查不变量">Check invariants</span></a></li>
+        </ol>
+        <p class="toc-note" data-zh="每个代码块都在只安装本包的空项目里检查编译；所有输出由 native 目标实跑得到。">
+          Every block is checked in an empty project that depends only on this package; all outputs were captured from a native run.
+        </p>
+      </aside>
+
+      <article class="guide-article">
+        <section class="guide-step" id="step-install">
+          <div class="step-head">
+            <span class="step-num">01</span>
+            <h2 data-zh="安装并搭出网格">Install and build a mesh</h2>
+          </div>
+          <p class="step-kicker" data-zh="先有可行走的地面">First, the walkable ground</p>
+          <p data-zh="把包加入项目，然后用 <code>build_grid</code> 把一张矩形网格和被阻挡的格子列表变成一个 <code>NavMesh</code>。每个可行走的格子都会成为一个凸多边形，并记录自己的中心、顶点与相邻多边形。">
+            Add the package, then hand <code>build_grid</code> a rectangle and a list of blocked cells to get a <code>NavMesh</code>. Each walkable cell becomes one convex polygon carrying its centre, vertices and linked neighbours.
+          </p>
+          <div class="cmd-block">moon add moonbitstack/moonpath</div>
+          <div class="snippet-block">
+            <div class="code-panel">
+              <div class="code-bar">
+                <span>step_01.mbt &mdash; build a 5&times;5 field</span>
+                <span class="code-tools"><button class="copy-btn" type="button" data-copy-target="#code-g1" data-zh="复制">Copy</button></span>
+              </div>
+<pre class="code" id="code-g1" data-lang="mbt">let g1_blocked = [(2, 0), (2, 1), (2, 2), (2, 3)]
+let g1_mesh = @moonpath.build_grid(5, 5, 1.0, g1_blocked)
+let g1_corner = g1_mesh.polys[0]
+println(g1_mesh.polys.length())
+println(g1_corner.center.x)</pre>
+              <div class="code-out"><span data-zh="真实输出">Actual output</span><span class="out-stamp">OK</span></div>
+            </div>
+            <div class="output-label" data-zh="输出">Output</div>
+<pre class="output-block">21
+0.5</pre>
+          </div>
+          <div class="callout" data-zh="<b>为什么是 21？</b> 5&times;5 共 25 格，第 2 列有 4 格被阻挡，剩下 21 个多边形。第一个多边形的中心在 <code>(0.5, 0.5)</code>。">
+            <b>Why 21?</b> A 5&times;5 field has 25 cells; four are blocked in column 2, leaving 21 polygons. The first polygon sits at centre <code>(0.5, 0.5)</code>.
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-query">
+          <div class="step-head">
+            <span class="step-num">02</span>
+            <h2 data-zh="查询走廊">Query a corridor</h2>
+          </div>
+          <p class="step-kicker" data-zh="从点到多边形，再到点">From points to polygons and back</p>
+          <p data-zh="先用 <code>find_poly</code> 找到起点和终点最近的多边形，再用 <code>find_poly_path</code> 做多边形 A* 得到走廊，最后用 <code>smooth_funnel</code> 把走廊展开成从起点到终点的路径点，或者直接调用带便捷封装的 <code>@moonpath.find_path</code>。">
+            Use <code>find_poly</code> to locate the polygons nearest the start and goal, <code>find_poly_path</code> to run polygon A* over the corridor, and <code>smooth_funnel</code> to unfold that corridor into path points. The convenience entry is <code>@moonpath.find_path</code>.
+          </p>
+          <div class="snippet-block">
+            <div class="code-panel">
+              <div class="code-bar">
+                <span>step_02.mbt &mdash; locate polygons and trace the corridor</span>
+                <span class="code-tools"><button class="copy-btn" type="button" data-copy-target="#code-g2" data-zh="复制">Copy</button></span>
+              </div>
+<pre class="code" id="code-g2" data-lang="mbt">let g2_mesh = @moonpath.build_grid(5, 5, 1.0, [(2, 0), (2, 1), (2, 2), (2, 3)])
+let g2_start = @moonmath.Vec3::new(0.5, 0.0, 0.5)
+let g2_goal = @moonmath.Vec3::new(4.5, 0.0, 0.5)
+let g2_sp = @moonpath.find_poly(g2_mesh, g2_start).unwrap()
+let g2_gp = @moonpath.find_poly(g2_mesh, g2_goal).unwrap()
+let g2_corridor = @query.find_poly_path(g2_mesh, g2_sp, g2_gp).unwrap()
+let g2_points = @query.smooth_funnel(g2_mesh, g2_corridor[:], g2_start, g2_goal)
+println(g2_corridor.length())
+println(g2_points.length())
+println(g2_points[1].z)</pre>
+              <div class="code-out"><span data-zh="真实输出">Actual output</span><span class="out-stamp">OK</span></div>
+            </div>
+            <div class="output-label" data-zh="输出">Output</div>
+<pre class="output-block">13
+13
+0.5</pre>
+          </div>
+          <div class="callout" data-zh="走廊由 13 个多边形组成，路径点也是 13 个：起点、11 个走廊内部多边形中心、终点。第一个中间点仍贴着场地上沿，所以它的 z 坐标是 0.5。">
+            The corridor crosses 13 polygons and unfolds into 13 points: the start, the centres of the 11 interior polygons, and the goal. The first interior point still hugs the top edge of the field, so its z coordinate is 0.5.
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-cost">
+          <div class="step-head">
+            <span class="step-num">03</span>
+            <h2 data-zh="自定义区域代价">Tune area cost</h2>
+          </div>
+          <p class="step-kicker" data-zh="给不同地形定价">Price the terrain</p>
+          <p data-zh="每条边的距离会乘以进入目标多边形的 <code>filter.cost(area)</code>。实现开放的 <code>AreaCostFilter</code> trait，就可以让泥地、楼梯或收费站比平地更贵，而不必修改查询包。下面把区域 3 的代价设为 4 倍；这堵墙没有区域 3，所以走廊长度保持 13。">
+            Edge distances are multiplied by <code>filter.cost(area)</code> of the polygon being entered. Implement the open <code>AreaCostFilter</code> trait to make mud, stairs or tolls dearer than open ground without touching the query package. Below, area 3 costs four times as much; the wall uses no area 3, so the corridor stays at 13.
+          </p>
+          <div class="snippet-block">
+            <div class="code-panel">
+              <div class="code-bar">
+                <span>step_03a.mbt &mdash; the filter type</span>
+                <span class="code-tools"><button class="copy-btn" type="button" data-copy-target="#code-g3a" data-zh="复制">Copy</button></span>
+              </div>
+<pre class="code" id="code-g3a" data-lang="mbt">pub struct MudCost {}
+
+pub fn MudCost::new() -> MudCost {
+  MudCost::{}
+}
+
+pub impl @spec.AreaCostFilter for MudCost with fn cost(_self, area) {
+  if area == 3 {
+    4.0
+  } else {
+    1.0
+  }
+}</pre>
+            </div>
+            <div class="code-panel" style="margin-top:14px">
+              <div class="code-bar">
+                <span>step_03b.mbt &mdash; pass the filter to the query</span>
+                <span class="code-tools"><button class="copy-btn" type="button" data-copy-target="#code-g3b" data-zh="复制">Copy</button></span>
+              </div>
+<pre class="code" id="code-g3b" data-lang="mbt">let g3_mesh = @moonpath.build_grid(5, 5, 1.0, [(2, 0), (2, 1), (2, 2), (2, 3)])
+let g3_corridor = @query.find_poly_path(g3_mesh, 0, 3, filter=MudCost::new()).unwrap()
+println(g3_corridor.length())</pre>
+              <div class="code-out"><span data-zh="真实输出">Actual output</span><span class="out-stamp">OK</span></div>
+            </div>
+            <div class="output-label" data-zh="输出">Output</div>
+<pre class="output-block">13</pre>
+          </div>
+          <div class="callout" data-zh="<b>提示：</b> 想让区域生效，构建网格后可以把多边形的 <code>area</code> 字段改成地形编号，再把自定义过滤器传进 <code>find_poly_path</code>。">
+            <b>Tip:</b> To make areas matter, set polygon <code>area</code> fields to terrain ids after building the mesh, then pass the custom filter into <code>find_poly_path</code>.
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-crowd">
+          <div class="step-head">
+            <span class="step-num">04</span>
+            <h2 data-zh="推进蚁群">Step a crowd</h2>
+          </div>
+          <p class="step-kicker" data-zh="每只个体给出速度，邻居让它让行">Velocities and yields</p>
+          <p data-zh="把两只个体放进 <code>Crowd</code>，构造一个 <code>OrcaAvoidance</code> 模型，再调用 <code>step</code>。模型读取每只个体的期望速度与邻居位置，返回安全速度；<code>step</code> 再把所有个体按时间步长同时推进。">
+            Put two agents into a <code>Crowd</code>, create an <code>OrcaAvoidance</code> model, and call <code>step</code>. The model reads each agent's preferred velocity and its neighbours, returns a safe velocity, and <code>step</code> advances the whole crowd by the time step.
+          </p>
+          <div class="snippet-block">
+            <div class="code-panel">
+              <div class="code-bar">
+                <span>step_04.mbt &mdash; two agents passing each other</span>
+                <span class="code-tools"><button class="copy-btn" type="button" data-copy-target="#code-g4" data-zh="复制">Copy</button></span>
+              </div>
+<pre class="code" id="code-g4" data-lang="mbt">let g4_a : @spec.CrowdAgent = {
+  id: 0,
+  pos: @moonmath.Vec2::new(0.0, 0.0),
+  vel: @moonmath.Vec2::new(1.0, 0.0),
+  pref_vel: @moonmath.Vec2::new(1.0, 0.0),
+  radius: 0.5,
+  max_speed: 2.0,
+}
+let g4_b : @spec.CrowdAgent = {
+  id: 1,
+  pos: @moonmath.Vec2::new(1.0, 0.1),
+  vel: @moonmath.Vec2::new(-1.0, 0.0),
+  pref_vel: @moonmath.Vec2::new(-1.0, 0.0),
+  radius: 0.5,
+  max_speed: 2.0,
+}
+let g4_crowd = @crowd.Crowd::new([g4_a, g4_b])
+let g4_model = @crowd.OrcaAvoidance::new()
+g4_crowd.step(0.1, g4_model)
+let g4_dx = g4_b.pos.x - g4_a.pos.x
+let g4_dz = g4_b.pos.y - g4_a.pos.y
+let g4_dist = (g4_dx * g4_dx + g4_dz * g4_dz).sqrt()
+println(g4_dist > 1.0)</pre>
+              <div class="code-out"><span data-zh="真实输出">Actual output</span><span class="out-stamp">OK</span></div>
+            </div>
+            <div class="output-label" data-zh="输出">Output</div>
+<pre class="output-block">true</pre>
+          </div>
+          <div class="callout" data-zh="两只个体沿同一轴迎面而行，原先几乎贴在一起；一次步进后距离已经大于 1.0。想换成自己的规则，只需实现开放的 <code>AvoidanceModel</code> trait，然后把模型传给 <code>step</code>。">
+            The two agents walk head-on, almost touching at the start; one step leaves them more than 1.0 apart. To use your own rule, implement the open <code>AvoidanceModel</code> trait and pass it to <code>step</code>.
+          </div>
+        </section>
+
+        <section class="guide-step" id="step-laws">
+          <div class="step-head">
+            <span class="step-num">05</span>
+            <h2 data-zh="检查不变量">Check invariants</h2>
+          </div>
+          <p class="step-kicker" data-zh="把断言变成可证明的规律">Assertions that are proved</p>
+          <p data-zh="<code>moonpath/laws</code> 里的五个函数把关键边界写成 Bool 谓词，并在形式化流水线里由 <code>moon prove</code> 证明。它们也可以普通地调用来检查输入是否落在定义域内。">
+            Five functions in <code>moonpath/laws</code> state the key bounds as Bool predicates and are checked by <code>moon prove</code> in the formal pipeline. They can also be called directly to test whether an input stays inside its domain.
+          </p>
+          <div class="snippet-block">
+            <div class="code-panel">
+              <div class="code-bar">
+                <span>step_05.mbt &mdash; laws as predicates</span>
+                <span class="code-tools"><button class="copy-btn" type="button" data-copy-target="#code-g5" data-zh="复制">Copy</button></span>
+              </div>
+<pre class="code" id="code-g5" data-lang="mbt">println(@laws.law_poly_min_verts(3))
+println(@laws.law_grid_index_bounds(2, 3, 4, 5))
+println(@laws.law_path_len_bound(6, 5))</pre>
+              <div class="code-out"><span data-zh="真实输出">Actual output</span><span class="out-stamp">OK</span></div>
+            </div>
+            <div class="output-label" data-zh="输出">Output</div>
+<pre class="output-block">true
+true
+false</pre>
+          </div>
+          <div class="callout" data-zh="最后一行返回 <code>false</code>：路径长度 6 超过多边形总数 5，正好违反了 <code>law_path_len_bound</code> 的前提。">
+            The last line returns <code>false</code>: a path length of 6 exceeds the polygon count 5, violating the precondition of <code>law_path_len_bound</code>.
+          </div>
+        </section>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-mark only-light">moonpath</div>
+        <div class="foot-mark only-dark">MOON<span>PATH</span></div>
+        <div class="foot-tag only-light" data-zh="采集 &middot; 钉装 &middot; 标注 &mdash; NavMesh / 漏斗 / ORCA">Collected &middot; pinned &middot; labelled &mdash; NavMesh / Funnel / ORCA</div>
+        <div class="foot-tag only-dark" data-zh="MoonBit 导航库 &mdash; NavMesh / 漏斗 / ORCA">Navigation for MoonBit &mdash; NavMesh / Funnel / ORCA</div>
+      </div>
+      <div class="foot-col">
+        <h4 data-zh="页面">Pages</h4>
+        <a href="./index.html" data-zh="总览">Overview</a>
+        <a href="./guide.html" data-zh="指南">Guide</a>
+        <a href="./api.html" data-zh="API 参考">API reference</a>
+        <a href="./playground.html" data-zh="演示台">Playground</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-zh="源码">Source</h4>
+        <a href="https://github.com/moonbitstack/moonpath" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonpath" target="_blank" rel="noopener">mooncakes</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-zh="版次">Edition</h4>
+        <span data-zh="版本">Version</span>
+        <span><!--gen:version-->0.1.1<!--/gen--></span>
+        <span data-zh="修订：双主题">Revision: dual theme</span>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span data-zh="moonpath &mdash; 沿着信息素与航迹，保持间隔。">moonpath &mdash; follow the trail, keep the separation.</span>
+      <span>Distances in metres &middot; Grid north up</span>
+    </div>
+  </div>
+  <div class="foot-ribbon only-light" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="endbar only-dark" aria-hidden="true">
+    <div class="wrap"><span><b>END OF FLIGHT PLAN</b> &middot; MOONPATH CONTROL</span><span>ALL SECTORS CLEAR &middot; FOUR TARGETS</span></div>
+  </div>
+</footer>
+</body>
+</html>

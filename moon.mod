@@ -10,12 +10,18 @@ license = "Apache-2.0"
 
 keywords = [
   "navmesh",
+  "navmesh-generation",
   "pathfinding",
   "astar",
   "funnel",
+  "funnel-algorithm",
+  "area-cost-filter",
   "orca",
   "rvo",
   "crowd",
+  "collision-avoidance",
+  "game-ai",
+  "robotics",
   "moonbit",
 ]
 

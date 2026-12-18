@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonpath — API reference</title>
+<meta name="description" content="Complete API reference for moonpath: every public package, type, trait, function and field generated from pkg.generated.mbti.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='24' fill='%23f8f4e8' stroke='%2313160f' stroke-width='5'/%3E%3Cpath d='M14 44C20 24 30 48 38 32S50 22 54 26' fill='none' stroke='%23ee4a28' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='26' r='5' fill='%23b9f23c' stroke='%2313160f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,500;1,9..144,900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/layout.css">
+<script src="assets/site.js"></script>
+<script src="assets/demo-primitives.js" defer></script>
+<script src="assets/demo.js" defer></script>
+<script src="assets/api.js" defer></script>
+</head>
+<body id="top" class="page page-api">
+<a class="skip" href="#main" data-zh="跳到正文">Skip to content</a>
+<div class="top-strip" aria-hidden="true">
+  <div class="wrap top-strip-in">
+    <span class="only-light ink-legend"><em>Inks</em><i></i><i></i><i></i></span>
+    <span class="only-light">Field guide N&ordm; 04 &mdash; Formicidae / Swarm Robotics</span>
+    <span class="only-light">Vol. 01 &middot; Plate I&ndash;IV &middot; 2026</span>
+    <span class="only-dark">Low altitude corridor control &middot; Sector 04</span>
+    <span class="only-dark"><span class="led">Radar online</span> &middot; Freq <b>121.500</b> &middot; Traffic <b>10</b> &middot; UTC <b id="utc-clock">00:00:00</b></span>
+    <span class="only-dark">All four targets <b>online</b></span>
+  </div>
+</div>
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <a class="brand" href="./index.html" aria-label="moonpath home" data-zh-aria-label="moonpath 首页">
+      <img class="brand-mark" src="assets/logo.svg" alt="" width="38" height="38">
+      <span class="brand-text">
+        <b class="brand-word only-light">moonpath</b>
+        <b class="brand-word only-dark">MOONPATH</b>
+        <small class="brand-sub only-light">Field guide &middot; navigation for MoonBit</small>
+        <small class="brand-sub only-dark">Navigation control &middot; NavMesh / Funnel / ORCA</small>
+      </span>
+    </a>
+    <nav class="mainnav" aria-label="Primary" data-zh-aria-label="主导航">
+      <a data-nav="index" href="./index.html"><span class="nav-num only-light">01</span><span data-zh="总览">Overview</span></a>
+      <a data-nav="guide" href="./guide.html"><span class="nav-num only-light">02</span><span data-zh="指南">Guide</span></a>
+      <a data-nav="api" aria-current="page" href="./api.html"><span class="nav-num only-light">03</span><span data-zh="参考">API</span></a>
+      <a data-nav="playground" href="./playground.html"><span class="nav-num only-light">04</span><span data-zh="演示台">Playground</span></a>
+    </nav>
+    <div class="tools">
+      <div class="langtoggle" role="group" aria-label="Language" data-zh-aria-label="语言">
+        <button type="button" data-lang-set="en">EN</button><button type="button" data-lang-set="zh">中</button>
+      </div>
+      <div class="theme-control">
+        <button class="tool-btn" id="theme-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="theme-panel" data-zh-aria-label="主题与时段">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg>
+          <span data-zh="阅览室">Reading room</span>
+        </button>
+        <div class="theme-panel" id="theme-panel" hidden>
+          <div class="theme-panel-head"><span data-zh="阅览室">Reading room</span><small data-zh="主题与时段">Theme &amp; hours</small></div>
+          <div class="theme-grid" role="radiogroup" aria-label="Theme" data-zh-aria-label="主题">
+            <button class="opt" type="button" role="radio" aria-checked="true" data-theme-opt="system"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1"/><path d="M7 16.5h6M10 13.5v3M6 8h8"/></svg><span><b data-zh="跟随系统">Follow system</b><small data-zh="匹配系统明暗">Match OS preference</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="light"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.2v1.8M10 16v1.8M2.2 10H4M16 10h1.8M4.5 4.5l1.3 1.3M14.2 14.2l1.3 1.3M15.5 4.5l-1.3 1.3M5.8 14.2l-1.3 1.3"/></svg><span><b data-zh="白天图鉴">Light paper</b><small data-zh="Ant Trail 纸本图鉴">Ant Trail field guide</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="dark"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M16.2 12.2A7.2 7.2 0 0 1 7.8 3.8a7.4 7.4 0 1 0 8.4 8.4z"/></svg><span><b data-zh="夜间雷达">Dark radar</b><small data-zh="Flight Strips 雷达操作台">Flight Strips operations room</small></span></button>
+            <button class="opt" type="button" role="radio" aria-checked="false" data-theme-opt="scheduled"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 5.5V10l3 2"/></svg><span><b data-zh="定时切换">Scheduled</b><small data-zh="07:00–19:00 亮色，其余暗色">Light 07:00–19:00, dark otherwise</small></span></button>
+          </div>
+          <div class="tzblock">
+            <label for="tz-input"><span data-zh="IANA 时区">IANA time zone</span><span data-zh="用于定时主题">for scheduled theme</span></label>
+            <div class="tzcombo">
+              <input id="tz-input" type="text" role="combobox" aria-expanded="false" aria-controls="tz-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-label="IANA time zone" data-zh-aria-label="IANA 时区">
+              <ul class="tzlist" id="tz-list" role="listbox" aria-label="IANA time zones" data-zh-aria-label="IANA 时区列表" hidden></ul>
+            </div>
+            <p class="tz-hint" data-zh="定时主题在所选时区 07:00–19:00 使用亮色纸本，其余时间使用暗色雷达。手动切换会保存在本次会话中。">Scheduled theme uses the light field guide from 07:00 to 19:00 in the chosen zone and the dark radar room otherwise. Manual choices persist for this session.</p>
+          </div>
+        </div>
+      </div>
+      <a class="repo-link" href="https://github.com/moonbitstack/moonpath" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.52.56.83 1.28.83 2.15 0 3.08-1.88 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span data-zh="仓库">Repository</span>
+      </a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="page-hero">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb" data-zh-aria-label="面包屑"><a href="./index.html" data-zh="总览">Overview</a><span>/</span><span data-zh="API 参考">API reference</span></nav>
+      <p class="tagline"><b>03</b> <span class="only-light" data-zh="完整参考 &mdash; 由 mbti 与文档注释生成">Complete reference &mdash; generated from mbti and /// docs</span><span class="only-dark" data-zh="完整参考 &mdash; 由 mbti 与源码注释生成">Complete reference &mdash; generated from mbti and source docs</span></p>
+      <h1 class="display only-light" data-zh="<em>标本</em>索引。">Specimen <em>index.</em></h1>
+      <h1 class="display only-dark" data-zh="接口<span class=&quot;mint&quot;>参考。</span>">API <span class="mint">reference.</span></h1>
+      <p class="lead" data-zh="六个包的全部公开类型、trait、函数、方法与字段，均由各包的 <code>pkg.generated.mbti</code> 与源码里的 <code>///</code> 注释生成。页面上的计数与版本号由同一脚本刷新。">
+        Every public type, trait, function, method and field of the six packages, generated from each package's <code>pkg.generated.mbti</code> and the <code>///</code> comments in source. Counts and the version on this and every page are refreshed by the same script.
+      </p>
+    </div>
+  </section>
+  <div class="wrap page-shell">
+    <div class="api-layout">
+      <aside class="api-toc scroll" aria-label="Packages" data-zh-aria-label="包列表">
+        <h2 data-zh="包">Packages</h2>
+        <ol>
+          <li><a href="#pkg-moonpath">moonpath<span>3</span></a></li><li><a href="#pkg-spec">moonpath/spec<span>8</span></a></li><li><a href="#pkg-build">moonpath/build<span>2</span></a></li><li><a href="#pkg-query">moonpath/query<span>3</span></a></li><li><a href="#pkg-crowd">moonpath/crowd<span>6</span></a></li><li><a href="#pkg-laws">moonpath/laws<span>5</span></a></li>
+        </ol>
+      </aside>
+      <div class="api-main">
+        <div class="api-searchbar">
+          <label for="api-search" data-zh="筛选">Filter</label>
+          <input id="api-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search functions, types, fields..." data-zh-placeholder="搜索函数、类型、字段……" aria-label="Filter API entries" data-zh-aria-label="筛选 API 条目">
+          <span class="api-match" id="api-match"><!--gen:api_items-->27<!--/gen--> entries</span>
+        </div>
+        <p class="api-empty" id="api-empty" data-zh="没有匹配的声明。">No declarations match this filter.</p>
+        <section class="api-pkg" id="pkg-moonpath" data-pkg="moonpath">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath</code></h2>
+<p class="api-pkg-desc">Root facade: builds a grid NavMesh, locates polygons and returns a smoothed path.</p>
+</div>
+<span class="api-count">3 declarations</span></div>
+<article class="api-item" id="api-moonpath-build-grid" data-kind="value" data-pkg="moonpath">
+<div class="api-item-head">
+<h3><code>build_grid</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_grid(Int32, Int32, Float, Array[(Int32, Int32)]) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">Builds a grid-aligned <code>NavMesh</code> from a rectangular field and a list of blocked cells.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Field width in cells.</td></tr>
+<tr><td><code>rows</code></td><td>Field height in cells.</td></tr>
+<tr><td><code>cell_size</code></td><td>World size of one cell edge.</td></tr>
+<tr><td><code>blocked</code></td><td>Cells excluded from the mesh, each an (x, z) pair.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-moonpath-find-path" data-kind="value" data-pkg="moonpath">
+<div class="api-item-head">
+<h3><code>find_path</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_path(@spec.NavMesh, @moonmath.Vec3, @moonmath.Vec3) -&gt; Array[@moonmath.Vec3]</code></pre>
+<p class="api-desc">Finds a smoothed path from <code>start</code> to <code>goal</code>; returns an empty array when either point misses the mesh or no corridor links them.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh to search.</td></tr>
+<tr><td><code>start</code></td><td>World-space start point.</td></tr>
+<tr><td><code>goal</code></td><td>World-space goal point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-moonpath-find-poly" data-kind="value" data-pkg="moonpath">
+<div class="api-item-head">
+<h3><code>find_poly</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_poly(@spec.NavMesh, @moonmath.Vec3) -&gt; Int32?</code></pre>
+<p class="api-desc">Returns the polygon whose centre is closest to <code>pt</code>, or <code>None</code> when the mesh has no polygon.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh to inspect.</td></tr>
+<tr><td><code>pt</code></td><td>World-space query point.</td></tr>
+</tbody></table>
+</article>
+</section><section class="api-pkg" id="pkg-spec" data-pkg="spec">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath/spec</code></h2>
+<p class="api-pkg-desc">Shared contracts: NavMesh, NavPoly, CrowdAgent, DefaultAreaCost and the open AreaCostFilter and AvoidanceModel traits.</p>
+</div>
+<span class="api-count">8 declarations</span></div>
+<article class="api-item" id="api-spec-crowdagent" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>CrowdAgent</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct CrowdAgent {</code></pre>
+<p class="api-desc">One agent in a crowd simulation: identity, pose, preferred velocity, radius and speed cap.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>Int32</code></td><td>Agent identifier; neighbours with the same id are ignored.</td></tr>
+<tr><td><code>pos</code></td><td><code>@moonmath.Vec2</code></td><td>Current position in world space.</td></tr>
+<tr><td><code>vel</code></td><td><code>@moonmath.Vec2</code></td><td>Current velocity in world space.</td></tr>
+<tr><td><code>pref_vel</code></td><td><code>@moonmath.Vec2</code></td><td>Preferred velocity before avoidance.</td></tr>
+<tr><td><code>radius</code></td><td><code>Float</code></td><td>Collision radius of the agent.</td></tr>
+<tr><td><code>max_speed</code></td><td><code>Float</code></td><td>Speed cap applied after avoidance.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-defaultareacost" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>DefaultAreaCost</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct DefaultAreaCost {</code></pre>
+<p class="api-desc">Unit-cost filter: every area id costs 1.0.</p>
+</article>
+<article class="api-item" id="api-spec-defaultareacost-new" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>DefaultAreaCost::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn DefaultAreaCost::new() -&gt; Self</code></pre>
+<p class="api-desc">Creates a unit-cost filter.</p>
+</article>
+<article class="api-item" id="api-spec-impl-defaultareacost" data-kind="impl" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>DefaultAreaCost</code></h3>
+<span class="api-kind">impl</span>
+</div>
+<pre class="api-sig scroll"><code>pub impl AreaCostFilter for DefaultAreaCost</code></pre>
+<p class="api-desc">Implements AreaCostFilter with unit cost for every area id.</p>
+</article>
+<article class="api-item" id="api-spec-navmesh" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>NavMesh</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct NavMesh {</code></pre>
+<p class="api-desc">A navigation mesh made of convex polygons linked by shared edges.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>polys</code></td><td><code>Array[NavPoly]</code></td><td>Walkable polygons in the mesh.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-navpoly" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>NavPoly</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct NavPoly {</code></pre>
+<p class="api-desc">A walkable polygon of a navigation mesh: vertices in order, linked neighbours, area id and centre.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>Int32</code></td><td>Polygon identifier.</td></tr>
+<tr><td><code>verts</code></td><td><code>Array[@moonmath.Vec3]</code></td><td>Polygon vertices in winding order.</td></tr>
+<tr><td><code>neighbors</code></td><td><code>Array[Int32]</code></td><td>Ids of polygons that share an edge.</td></tr>
+<tr><td><code>area</code></td><td><code>Int32</code></td><td>Area id passed to AreaCostFilter.cost.</td></tr>
+<tr><td><code>center</code></td><td><code>@moonmath.Vec3</code></td><td>Centre used by A* estimates and point lookup.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-areacostfilter" data-kind="trait" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>AreaCostFilter</code></h3>
+<span class="api-kind">trait</span>
+</div>
+<pre class="api-sig scroll"><code>pub(open) trait AreaCostFilter {</code></pre>
+<p class="api-desc">Prices entering a polygon by its area id; distances are multiplied by <code>cost(area)</code>.</p>
+<ul class="api-members">
+<li><code>fn cost(Self, Int32) -&gt; Double</code> &mdash; Multiplier applied to the distance of an edge that enters <code>area</code>.</li>
+</ul>
+</article>
+<article class="api-item" id="api-spec-avoidancemodel" data-kind="trait" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>AvoidanceModel</code></h3>
+<span class="api-kind">trait</span>
+</div>
+<pre class="api-sig scroll"><code>pub(open) trait AvoidanceModel {</code></pre>
+<p class="api-desc">Computes a safe velocity for one agent from its neighbours and the time step.</p>
+<ul class="api-members">
+<li><code>fn compute_velocity(Self, CrowdAgent, ArrayView[CrowdAgent], Float) -&gt; @moonmath.Vec2</code> &mdash; Returns the velocity <code>agent</code> should take given all <code>others</code> and <code>dt</code>.</li>
+</ul>
+</article>
+</section><section class="api-pkg" id="pkg-build" data-pkg="build">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath/build</code></h2>
+<p class="api-pkg-desc">Grid NavMesh construction: VoxelConfig and build_grid_navmesh.</p>
+</div>
+<span class="api-count">2 declarations</span></div>
+<article class="api-item" id="api-build-build-grid-navmesh" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_grid_navmesh</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_grid_navmesh(Int32, Int32, Float, Array[(Int32, Int32)]) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">Builds one axis-aligned convex polygon per walkable grid cell and links 4-neighbour cells.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Field width in cells.</td></tr>
+<tr><td><code>rows</code></td><td>Field height in cells.</td></tr>
+<tr><td><code>cell_size</code></td><td>World size of one cell edge.</td></tr>
+<tr><td><code>blocked</code></td><td>Cells excluded from the mesh, each an (x, z) pair.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-voxelconfig" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>VoxelConfig</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct VoxelConfig {</code></pre>
+<p class="api-desc">Dimensional settings for voxelising ground: cell footprint, cell height and walkable slope.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cell_size</code></td><td><code>Float</code></td><td>Footprint of one voxel cell.</td></tr>
+<tr><td><code>cell_height</code></td><td><code>Float</code></td><td>Height of one voxel layer.</td></tr>
+<tr><td><code>walkable_slope_deg</code></td><td><code>Float</code></td><td>Maximum walkable slope in degrees.</td></tr>
+</tbody></table>
+</article>
+</section><section class="api-pkg" id="pkg-query" data-pkg="query">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath/query</code></h2>
+<p class="api-pkg-desc">Polygon lookup, A* corridor query with AreaCostFilter and funnel smoothing.</p>
+</div>
+<span class="api-count">3 declarations</span></div>
+<article class="api-item" id="api-query-find-poly" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>find_poly</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_poly(@spec.NavMesh, @moonmath.Vec3) -&gt; Int32?</code></pre>
+<p class="api-desc">Returns the polygon whose centre is closest to <code>pt</code>, or <code>None</code> when the mesh is empty.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh to inspect.</td></tr>
+<tr><td><code>pt</code></td><td>World-space query point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-find-poly-path" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>find_poly_path</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_poly_path(@spec.NavMesh, Int32, Int32, filter? : &amp;@spec.AreaCostFilter) -&gt; Array[Int32]?</code></pre>
+<p class="api-desc">Finds a polygon corridor from <code>start_poly</code> to <code>goal_poly</code> with A* over the polygon graph. Costs are multiplied by <code>filter</code>; returns <code>None</code> for out-of-range ids or no route.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh to search.</td></tr>
+<tr><td><code>start_poly</code></td><td>Index of the start polygon.</td></tr>
+<tr><td><code>goal_poly</code></td><td>Index of the goal polygon.</td></tr>
+<tr><td><code>filter?</code></td><td>Area cost filter; defaults to DefaultAreaCost.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-smooth-funnel" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>smooth_funnel</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn smooth_funnel(@spec.NavMesh, ArrayView[Int32], @moonmath.Vec3, @moonmath.Vec3) -&gt; Array[@moonmath.Vec3]</code></pre>
+<p class="api-desc">Turns a polygon path into points from <code>start</code> through interior polygon centres to <code>goal</code>. An empty polygon path yields an empty list.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>poly_path</code></td><td>Polygon corridor, usually returned by find_poly_path.</td></tr>
+<tr><td><code>start</code></td><td>Exact start point of the path.</td></tr>
+<tr><td><code>goal</code></td><td>Exact goal point of the path.</td></tr>
+</tbody></table>
+</article>
+</section><section class="api-pkg" id="pkg-crowd" data-pkg="crowd">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath/crowd</code></h2>
+<p class="api-pkg-desc">OrcaAvoidance and the Crowd step loop shared by every agent.</p>
+</div>
+<span class="api-count">6 declarations</span></div>
+<article class="api-item" id="api-crowd-crowd" data-kind="type" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>Crowd</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct Crowd {</code></pre>
+<p class="api-desc">A set of agents advanced together by one shared avoidance model.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>agents</code></td><td><code>Array[@spec.CrowdAgent]</code></td><td>Agents managed by this crowd.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-crowd-new" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>Crowd::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn Crowd::new(Array[@spec.CrowdAgent]) -&gt; Self</code></pre>
+<p class="api-desc">Wraps the given agents into a crowd.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>agents</code></td><td>Agents to advance together.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-crowd-step" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>Crowd::step</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn Crowd::step(Self, Float, &amp;@spec.AvoidanceModel) -&gt; Unit</code></pre>
+<p class="api-desc">Asks <code>model</code> for every agent's safe velocity, then integrates all agents by <code>dt</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Crowd to advance.</td></tr>
+<tr><td><code>dt</code></td><td>Time step in seconds.</td></tr>
+<tr><td><code>model</code></td><td>Avoidance model returning one safe velocity per agent.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-orcaavoidance" data-kind="type" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>OrcaAvoidance</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct OrcaAvoidance {</code></pre>
+<p class="api-desc">Local avoidance model that steers agents away from close neighbours and caps speed.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>time_horizon</code></td><td><code>Float</code></td><td>Look-ahead horizon in seconds.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-orcaavoidance-new" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>OrcaAvoidance::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OrcaAvoidance::new(time_horizon? : Float) -&gt; Self</code></pre>
+<p class="api-desc">Creates an avoidance model with the given look-ahead <code>time_horizon</code> in seconds (default 2.0).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>time_horizon?</code></td><td>Look-ahead horizon in seconds; default 2.0.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-impl-orcaavoidance" data-kind="impl" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>OrcaAvoidance</code></h3>
+<span class="api-kind">impl</span>
+</div>
+<pre class="api-sig scroll"><code>pub impl @spec.AvoidanceModel for OrcaAvoidance</code></pre>
+<p class="api-desc">Implements AvoidanceModel: steers away from close neighbours and caps speed.</p>
+</article>
+</section><section class="api-pkg" id="pkg-laws" data-pkg="laws">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath/laws</code></h2>
+<p class="api-pkg-desc">Five proved invariants checked by the formal proof pipeline.</p>
+</div>
+<span class="api-count">5 declarations</span></div>
+<article class="api-item" id="api-laws-law-agent-radius-pos" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_agent_radius_pos</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_agent_radius_pos(Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Crowd agent collision radius is strictly positive.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>radius_mm</code></td><td>Agent radius in millimetres.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-grid-index-bounds" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_grid_index_bounds</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_grid_index_bounds(Int32, Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">2D grid row and column indices stay within [0, rows - 1] and [0, cols - 1].</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>r</code></td><td>Row index.</td></tr>
+<tr><td><code>c</code></td><td>Column index.</td></tr>
+<tr><td><code>rows</code></td><td>Number of rows.</td></tr>
+<tr><td><code>cols</code></td><td>Number of columns.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-path-len-bound" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_path_len_bound</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_path_len_bound(Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Polygon path length is bounded by total polygon count in the NavMesh.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>path_len</code></td><td>Number of polygons on the path.</td></tr>
+<tr><td><code>n_polys</code></td><td>Total number of polygons in the mesh.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-poly-min-verts" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_poly_min_verts</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_poly_min_verts(Int32) -&gt; Bool</code></pre>
+<p class="api-desc">NavMesh polygon always has at least 3 vertices.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>n_verts</code></td><td>Number of vertices in a polygon.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-voxel-cell-nonneg" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_voxel_cell_nonneg</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_voxel_cell_nonneg(Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Voxel grid cell coordinates remain non-negative.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cx</code></td><td>Cell x coordinate.</td></tr>
+<tr><td><code>cz</code></td><td>Cell z coordinate.</td></tr>
+</tbody></table>
+</article>
+</section>
+        <noscript><p class="api-empty is-visible">Search needs JavaScript; every declaration is visible without it.</p></noscript>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-mark only-light">moonpath</div>
+        <div class="foot-mark only-dark">MOON<span>PATH</span></div>
+        <div class="foot-tag only-light" data-zh="采集 &middot; 钉装 &middot; 标注 &mdash; NavMesh / 漏斗 / ORCA">Collected &middot; pinned &middot; labelled &mdash; NavMesh / Funnel / ORCA</div>
+        <div class="foot-tag only-dark" data-zh="MoonBit 导航库 &mdash; NavMesh / 漏斗 / ORCA">Navigation for MoonBit &mdash; NavMesh / Funnel / ORCA</div>
+      </div>
+      <div class="foot-col">
+        <h4 data-zh="页面">Pages</h4>
+        <a href="./index.html" data-zh="总览">Overview</a>
+        <a href="./guide.html" data-zh="指南">Guide</a>
+        <a href="./api.html" data-zh="API 参考">API reference</a>
+        <a href="./playground.html" data-zh="演示台">Playground</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-zh="源码">Source</h4>
+        <a href="https://github.com/moonbitstack/moonpath" target="_blank" rel="noopener">GitHub repository</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonpath" target="_blank" rel="noopener">mooncakes</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-zh="版次">Edition</h4>
+        <span data-zh="版本">Version</span>
+        <span><!--gen:version-->0.1.1<!--/gen--></span>
+        <span data-zh="修订：双主题">Revision: dual theme</span>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span data-zh="moonpath &mdash; 沿着信息素与航迹，保持间隔。">moonpath &mdash; follow the trail, keep the separation.</span>
+      <span>Distances in metres &middot; Grid north up</span>
+    </div>
+  </div>
+  <div class="foot-ribbon only-light" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="endbar only-dark" aria-hidden="true">
+    <div class="wrap"><span><b>END OF FLIGHT PLAN</b> &middot; MOONPATH CONTROL</span><span>ALL SECTORS CLEAR &middot; FOUR TARGETS</span></div>
+  </div>
+</footer>
+</body>
+</html>
