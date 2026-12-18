@@ -82,6 +82,8 @@ def check_logo():
     check("<rect" not in svg, "logo.svg: the mark must not sit inside a rectangle container")
     check(svg.count("C") >= 3, "logo.svg: expected smooth cubic curve segments")
     check("linearGradient" in svg and "circle" in svg, "logo.svg: expected gradient trail and circular accents")
+    check("url(#mp-trail)" in svg and svg.count("stroke=\"#f8f4e8\" stroke-width=\"3.8\"") == 1, "logo.svg: only the first link fades from green; the other links stay plain cream")
+    check("brightness(0) invert(1)" not in read(DOCS / "assets" / "base.css"), "base.css: the dark header must keep the logo colours, not invert it to a white silhouette")
 
 
 def check_common_page(name):

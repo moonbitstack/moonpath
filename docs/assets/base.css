@@ -329,7 +329,7 @@ html[data-theme="dark"] .masthead { border-bottom: 2px solid var(--ink); backgro
   flex: none;
 }
 .brand-mark { width: 38px; height: 38px; display: block; }
-html[data-theme="dark"] .brand-mark { filter: brightness(0) invert(1) drop-shadow(0 0 6px rgba(111, 242, 176, .4)); width: 34px; height: 34px; }
+html[data-theme="dark"] .brand-mark { filter: drop-shadow(0 0 6px rgba(111, 242, 176, .38)); }
 .brand-text { display: block; }
 .brand-word {
   display: block;
