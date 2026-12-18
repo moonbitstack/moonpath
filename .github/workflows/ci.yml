@@ -77,6 +77,16 @@ jobs:
             fi
           done
 
+      - name: browser example compiles and site checks pass
+        if: runner.os == 'Linux'
+        run: |
+          moon build --target js --release src/examples/browser
+          mkdir -p docs/engine
+          cp _build/js/release/build/examples/browser/browser.js docs/engine/moonpath.js
+          python3 scripts/gen_api.py
+          git diff --exit-code -- docs
+          python3 scripts/check_site.py --engine docs/engine/moonpath.js
+
       - name: lint (fmt is clean)
         run: |
           moon fmt && git diff --exit-code
