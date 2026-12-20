@@ -120,6 +120,10 @@ test "readme_crowd_step" {
 - `src/examples/01-nav-crowd` — builds a walled field, prints the polygon count and the path length.
 - `src/examples/browser` — exports the compiled engine (`moonpath_route` and `moonpath_crowd_step`) used by the interactive plates on the documentation site; `moonpath_crowd_step` also takes static obstacle records so the avoidance model steers around stones.
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/verify_path_ref.py`, `moon test` conformance suite.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
