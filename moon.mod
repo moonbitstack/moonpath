@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpath"
 
-version = "0.1.2"
+version = "0.1.3"
 
 readme = "README.md"
 
@@ -30,7 +30,7 @@ description = "3D voxel NavMesh builder, A* and funnel path query with AreaCostF
 source = "src"
 
 import {
-  "moonbitstack/moongraph@0.3.3",
-  "moonbitstack/moonmath@0.4.1",
-  "moonbitstack/moonstl@0.5.0",
+  "moonbitstack/moongraph@0.3.6",
+  "moonbitstack/moonmath@0.4.2",
+  "moonbitstack/moonstl@0.6.1",
 }
