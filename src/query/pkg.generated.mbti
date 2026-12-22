@@ -2,20 +2,64 @@
 package "moonbitstack/moonpath/query"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonmath",
   "moonbitstack/moonpath/spec",
 }
 
 // Values
+pub fn distance_to_wall(@spec.NavMesh, Int32, @moonmath.Vec3, max_radius? : Float) -> Float
+
+pub fn find_nearest_point(@spec.NavMesh, @moonmath.Vec3) -> (Int32, @moonmath.Vec3)?
+
 pub fn find_poly(@spec.NavMesh, @moonmath.Vec3) -> Int32?
 
 pub fn find_poly_path(@spec.NavMesh, Int32, Int32, filter? : &@spec.AreaCostFilter) -> Array[Int32]?
 
+pub fn move_along_surface(@spec.NavMesh, Int32, @moonmath.Vec3, @moonmath.Vec3) -> (@moonmath.Vec3, Int32)
+
+pub fn raycast(@spec.NavMesh, Int32, @moonmath.Vec3, @moonmath.Vec3, steps? : Int32) -> RayHit
+
 pub fn smooth_funnel(@spec.NavMesh, ArrayView[Int32], @moonmath.Vec3, @moonmath.Vec3) -> Array[@moonmath.Vec3]
+
+pub fn theta_star(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> Array[(Int32, Int32)]?
 
 // Errors
 
 // Types and methods
+pub struct FlowField {
+  cols : Int32
+  rows : Int32
+  costs : Array[Double]
+  dirs : Array[@moonmath.Vec2]
+}
+pub fn FlowField::build(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32)) -> Self
+pub fn FlowField::cost(Self, Int32, Int32) -> Double
+pub fn FlowField::direction(Self, Int32, Int32) -> @moonmath.Vec2
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RayHit {
+  hit : Bool
+  t : Float
+  pos : @moonmath.Vec3
+  normal : @moonmath.Vec3
+  last_poly : Int32
+}
+
+pub struct SlicedPathQuery {
+  mesh : @spec.NavMesh
+  start_poly : Int32
+  goal_poly : Int32
+  open : Array[Int32]
+  closed : Array[Bool]
+  g_cost : Array[Double]
+  parent : Array[Int32]
+  mut result : Array[Int32]?
+  mut done : Bool
+}
+pub fn SlicedPathQuery::path(Self) -> Array[Int32]?
+pub fn SlicedPathQuery::start(@spec.NavMesh, Int32, Int32) -> Self
+pub fn SlicedPathQuery::step(Self, Int32) -> Bool
 
 // Type aliases
 

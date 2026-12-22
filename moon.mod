@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpath"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.md"
 
@@ -11,21 +11,26 @@ license = "Apache-2.0"
 keywords = [
   "navmesh",
   "navmesh-generation",
+  "recast",
+  "detour",
   "pathfinding",
   "astar",
+  "theta-star",
+  "flow-field",
   "funnel",
   "funnel-algorithm",
   "area-cost-filter",
   "orca",
   "rvo",
   "crowd",
+  "crowd-simulation",
+  "octree",
   "collision-avoidance",
   "game-ai",
   "robotics",
-  "moonbit",
 ]
 
-description = "3D voxel NavMesh builder, A* and funnel path query with AreaCostFilter, and ORCA reciprocal crowd avoidance."
+description = "3D voxel NavMesh builder, tiled dynamic obstacles, BVH/sliced A*, raycast, Theta*, FlowField, funnel path query, ORCA crowd avoidance, and 3D octree navigation."
 
 source = "src"
 

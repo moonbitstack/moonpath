@@ -7,5 +7,6 @@ import {
 
 import {
   "moonbitstack/moonpath/crowd",
+  "moonbitstack/moonpath/octree",
   "moonbitstack/moonpath/laws",
 } for "test"

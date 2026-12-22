@@ -31,3 +31,18 @@ pub fn find_path(
     _ => []
   }
 }
+
+///|
+/// Exports polygon boundary edge pairs `(a, b)` for debug wireframe rendering.
+pub fn export_wireframe(
+  mesh : @spec.NavMesh,
+) -> Array[(@moonmath.Vec3, @moonmath.Vec3)] {
+  let segs : Array[(@moonmath.Vec3, @moonmath.Vec3)] = []
+  for p in mesh.polys {
+    let n = p.verts.length()
+    for i in 0..<n {
+      segs.push((p.verts[i], p.verts[(i + 1) % n]))
+    }
+  }
+  segs
+}

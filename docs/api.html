@@ -97,14 +97,14 @@
       <aside class="api-toc scroll" aria-label="Packages" data-zh-aria-label="包列表">
         <h2 data-zh="包">Packages</h2>
         <ol>
-          <li><a href="#pkg-moonpath">moonpath<span>3</span></a></li><li><a href="#pkg-spec">moonpath/spec<span>8</span></a></li><li><a href="#pkg-build">moonpath/build<span>2</span></a></li><li><a href="#pkg-query">moonpath/query<span>3</span></a></li><li><a href="#pkg-crowd">moonpath/crowd<span>6</span></a></li><li><a href="#pkg-laws">moonpath/laws<span>5</span></a></li>
+          <li><a href="#pkg-moonpath">moonpath<span>4</span></a></li><li><a href="#pkg-spec">moonpath/spec<span>8</span></a></li><li><a href="#pkg-build">moonpath/build<span>25</span></a></li><li><a href="#pkg-query">moonpath/query<span>17</span></a></li><li><a href="#pkg-crowd">moonpath/crowd<span>15</span></a></li><li><a href="#pkg-octree">moonpath/octree<span>12</span></a></li><li><a href="#pkg-laws">moonpath/laws<span>5</span></a></li>
         </ol>
       </aside>
       <div class="api-main">
         <div class="api-searchbar">
           <label for="api-search" data-zh="筛选">Filter</label>
           <input id="api-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search functions, types, fields..." data-zh-placeholder="搜索函数、类型、字段……" aria-label="Filter API entries" data-zh-aria-label="筛选 API 条目">
-          <span class="api-match" id="api-match"><!--gen:api_items-->27<!--/gen--> entries</span>
+          <span class="api-match" id="api-match"><!--gen:api_items-->86<!--/gen--> entries</span>
         </div>
         <p class="api-empty" id="api-empty" data-zh="没有匹配的声明。">No declarations match this filter.</p>
         <section class="api-pkg" id="pkg-moonpath" data-pkg="moonpath">
@@ -112,7 +112,7 @@
 <h2><code>moonpath</code></h2>
 <p class="api-pkg-desc">Root facade: builds a grid NavMesh, locates polygons and returns a smoothed path.</p>
 </div>
-<span class="api-count">3 declarations</span></div>
+<span class="api-count">4 declarations</span></div>
 <article class="api-item" id="api-moonpath-build-grid" data-kind="value" data-pkg="moonpath">
 <div class="api-item-head">
 <h3><code>build_grid</code></h3>
@@ -125,6 +125,17 @@
 <tr><td><code>rows</code></td><td>Field height in cells.</td></tr>
 <tr><td><code>cell_size</code></td><td>World size of one cell edge.</td></tr>
 <tr><td><code>blocked</code></td><td>Cells excluded from the mesh, each an (x, z) pair.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-moonpath-export-wireframe" data-kind="value" data-pkg="moonpath">
+<div class="api-item-head">
+<h3><code>export_wireframe</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn export_wireframe(@spec.NavMesh) -&gt; Array[(@moonmath.Vec3, @moonmath.Vec3)]</code></pre>
+<p class="api-desc">Exports polygon boundary edge pairs <code>(a, b)</code> for debug wireframe rendering.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh to export.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-moonpath-find-path" data-kind="value" data-pkg="moonpath">
@@ -251,7 +262,45 @@
 <h2><code>moonpath/build</code></h2>
 <p class="api-pkg-desc">Grid NavMesh construction: VoxelConfig and build_grid_navmesh.</p>
 </div>
-<span class="api-count">2 declarations</span></div>
+<span class="api-count">25 declarations</span></div>
+<article class="api-item" id="api-build-build-compact-heightfield" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_compact_heightfield</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_compact_heightfield(Heightfield, agent_height? : Float) -&gt; CompactHeightfield</code></pre>
+<p class="api-desc">Converts a <code>Heightfield</code> into a <code>CompactHeightfield</code> filtering walkable open spans by vertical headroom <code>agent_height</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>hf</code></td><td>Raw heightfield.</td></tr>
+<tr><td><code>agent_height?</code></td><td>Minimum headroom (default 1.6).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-build-distance-field" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_distance_field</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_distance_field(CompactHeightfield) -&gt; Int32</code></pre>
+<p class="api-desc">Computes Chamfer-style boundary distance field on walkable compact spans.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>chf</code></td><td>Compact heightfield.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-build-from-triangles" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_from_triangles</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_from_triangles(ArrayView[Triangle3], VoxelConfig, agent_height? : Float, agent_radius? : Float, max_climb? : Float) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">End-to-end 3D triangle mesh to multi-layer <code>NavMesh</code> baking pipeline.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>tris</code></td><td>World-space triangles.</td></tr>
+<tr><td><code>config</code></td><td>Voxelization settings.</td></tr>
+<tr><td><code>agent_height?</code></td><td>Minimum headroom.</td></tr>
+<tr><td><code>agent_radius?</code></td><td>Clearance radius.</td></tr>
+<tr><td><code>max_climb?</code></td><td>Maximum step height.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-build-build-grid-navmesh" data-kind="value" data-pkg="build">
 <div class="api-item-head">
 <h3><code>build_grid_navmesh</code></h3>
@@ -264,6 +313,282 @@
 <tr><td><code>rows</code></td><td>Field height in cells.</td></tr>
 <tr><td><code>cell_size</code></td><td>World size of one cell edge.</td></tr>
 <tr><td><code>blocked</code></td><td>Cells excluded from the mesh, each an (x, z) pair.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-build-navmesh-from-compact" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_navmesh_from_compact</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_navmesh_from_compact(CompactHeightfield, max_climb? : Float) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">Extracts a multi-layer <code>NavMesh</code> (preserving separate vertical floors such as overpasses and underpasses) from a <code>CompactHeightfield</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>chf</code></td><td>Compact heightfield.</td></tr>
+<tr><td><code>max_climb?</code></td><td>Maximum step height (default 0.5).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-build-regions" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_regions</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_regions(CompactHeightfield, max_climb? : Float) -&gt; Int32</code></pre>
+<p class="api-desc">Assigns connected region ids to walkable spans respecting <code>max_climb</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>chf</code></td><td>Compact heightfield.</td></tr>
+<tr><td><code>max_climb?</code></td><td>Maximum step height (default 0.5).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-erode-walkable-area" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>erode_walkable_area</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn erode_walkable_area(CompactHeightfield, agent_radius? : Float) -&gt; Unit</code></pre>
+<p class="api-desc">Erodes walkable spans within <code>agent_radius</code> of non-walkable boundaries.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>chf</code></td><td>Compact heightfield to erode.</td></tr>
+<tr><td><code>agent_radius?</code></td><td>Clearance radius (default 0.25).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-voxelize-triangles" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>voxelize_triangles</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn voxelize_triangles(ArrayView[Triangle3], VoxelConfig) -&gt; Heightfield</code></pre>
+<p class="api-desc">Voxelizes 3D triangles into a <code>Heightfield</code> with slope filtering.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>tris</code></td><td>World-space triangles.</td></tr>
+<tr><td><code>config</code></td><td>Voxelization settings.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-boxobstacle" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>BoxObstacle</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct BoxObstacle {</code></pre>
+<p class="api-desc">Dynamic axis-aligned box obstacle carved out of affected tiles.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>min_x</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>min_z</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>max_x</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>max_z</code></td><td><code>Float</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-compactheightfield" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>CompactHeightfield</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct CompactHeightfield {</code></pre>
+<p class="api-desc">Compact open-span heightfield supporting multi-layer surfaces (e.g. bridges).</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>width</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>depth</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>bmin</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>cell_size</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>cell_height</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>columns</code></td><td><code>Array[Array[CompactSpan]]</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-compactspan" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>CompactSpan</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct CompactSpan {</code></pre>
+<p class="api-desc">Walkable open span sitting atop a solid surface with vertical headroom <code>h</code>.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>y</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>h</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>area</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>dist</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>region</code></td><td><code>Int32</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-cylinderobstacle" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>CylinderObstacle</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct CylinderObstacle {</code></pre>
+<p class="api-desc">Dynamic cylindrical obstacle carved out of affected tiles.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>id</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>cx</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>cz</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>radius</code></td><td><code>Float</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-heightfield" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>Heightfield</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct Heightfield {</code></pre>
+<p class="api-desc">Raw voxel heightfield holding sorted solid spans per <code>(x, z)</code> column.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>width</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>depth</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>bmin</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>cell_size</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>cell_height</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>columns</code></td><td><code>Array[Array[SolidSpan]]</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-offmeshlink" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>OffMeshLink</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct OffMeshLink {</code></pre>
+<p class="api-desc">Off-mesh transition connecting two otherwise disjoint polygons.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>from_poly</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>to_poly</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>bidirectional</code></td><td><code>Bool</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-solidspan" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>SolidSpan</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct SolidSpan {</code></pre>
+<p class="api-desc">Solid voxel height span <code>[smin, smax]</code> in quantized cell-height units.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>smin</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>smax</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>area</code></td><td><code>Int32</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct TileCache {</code></pre>
+<p class="api-desc">Dynamic tile cache managing grid dimensions, obstacles, and off-mesh links.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>rows</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>cell_size</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>base_blocked</code></td><td><code>Array[(Int32, Int32)]</code></td><td></td></tr>
+<tr><td><code>boxes</code></td><td><code>Array[BoxObstacle]</code></td><td></td></tr>
+<tr><td><code>cylinders</code></td><td><code>Array[CylinderObstacle]</code></td><td></td></tr>
+<tr><td><code>links</code></td><td><code>Array[OffMeshLink]</code></td><td></td></tr>
+<tr><td><code>next_id</code></td><td><code>Int32</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-add-box" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::add_box</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::add_box(Self, Float, Float, Float, Float) -&gt; Int32</code></pre>
+<p class="api-desc">Adds a dynamic box obstacle and returns its handle id.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+<tr><td><code>min_x</code></td><td>Minimum X.</td></tr>
+<tr><td><code>min_z</code></td><td>Minimum Z.</td></tr>
+<tr><td><code>max_x</code></td><td>Maximum X.</td></tr>
+<tr><td><code>max_z</code></td><td>Maximum Z.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-add-cylinder" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::add_cylinder</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::add_cylinder(Self, Float, Float, Float) -&gt; Int32</code></pre>
+<p class="api-desc">Adds a dynamic cylinder obstacle and returns its handle id.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+<tr><td><code>cx</code></td><td>Center X.</td></tr>
+<tr><td><code>cz</code></td><td>Center Z.</td></tr>
+<tr><td><code>radius</code></td><td>Obstacle radius.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-add-link" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::add_link</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::add_link(Self, Int32, Int32, bidirectional? : Bool) -&gt; Unit</code></pre>
+<p class="api-desc">Registers an off-mesh link between <code>from_poly</code> and <code>to_poly</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+<tr><td><code>from_poly</code></td><td>Source polygon id.</td></tr>
+<tr><td><code>to_poly</code></td><td>Destination polygon id.</td></tr>
+<tr><td><code>bidirectional?</code></td><td>Link both directions (default true).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-new" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::new(Int32, Int32, Float, base_blocked? : Array[(Int32, Int32)]) -&gt; Self</code></pre>
+<p class="api-desc">Creates a <code>TileCache</code> covering a <code>cols * rows</code> cell grid.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>cell_size</code></td><td>Cell edge length.</td></tr>
+<tr><td><code>base_blocked?</code></td><td>Static blocked cells.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-rebuild" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::rebuild</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::rebuild(Self) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">Rebuilds the active <code>NavMesh</code> with all current dynamic obstacles carved out and all off-mesh links connected.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-remove-obstacle" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::remove_obstacle</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::remove_obstacle(Self, Int32) -&gt; Unit</code></pre>
+<p class="api-desc">Removes a previously added box or cylinder obstacle by id.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+<tr><td><code>id</code></td><td>Obstacle handle id.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-triangle3" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>Triangle3</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct Triangle3 {</code></pre>
+<p class="api-desc">One world-space triangle feeding the voxel NavMesh baker.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>a</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>b</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>c</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>area</code></td><td><code>Int32</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-triangle3-new" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>Triangle3::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn Triangle3::new(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, area? : Int32) -&gt; Self</code></pre>
+<p class="api-desc">Constructs a walkable <code>Triangle3</code> with optional area id.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>a</code></td><td>First vertex.</td></tr>
+<tr><td><code>b</code></td><td>Second vertex.</td></tr>
+<tr><td><code>c</code></td><td>Third vertex.</td></tr>
+<tr><td><code>area?</code></td><td>Area id (default 1).</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-build-voxelconfig" data-kind="type" data-pkg="build">
@@ -284,7 +609,33 @@
 <h2><code>moonpath/query</code></h2>
 <p class="api-pkg-desc">Polygon lookup, A* corridor query with AreaCostFilter and funnel smoothing.</p>
 </div>
-<span class="api-count">3 declarations</span></div>
+<span class="api-count">17 declarations</span></div>
+<article class="api-item" id="api-query-distance-to-wall" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>distance_to_wall</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn distance_to_wall(@spec.NavMesh, Int32, @moonmath.Vec3, max_radius? : Float) -&gt; Float</code></pre>
+<p class="api-desc">Returns the approximate minimum distance from <code>pos</code> to the nearest open polygon boundary edge within <code>max_radius</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>poly_id</code></td><td>Current polygon id.</td></tr>
+<tr><td><code>pos</code></td><td>Query position.</td></tr>
+<tr><td><code>max_radius?</code></td><td>Probe radius (default 10.0).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-find-nearest-point" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>find_nearest_point</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_nearest_point(@spec.NavMesh, @moonmath.Vec3) -&gt; (Int32, @moonmath.Vec3)?</code></pre>
+<p class="api-desc">Finds the nearest polygon id and its surface-projected point to <code>pt</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>pt</code></td><td>Query point.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-query-find-poly" data-kind="value" data-pkg="query">
 <div class="api-item-head">
 <h3><code>find_poly</code></h3>
@@ -311,6 +662,35 @@
 <tr><td><code>filter?</code></td><td>Area cost filter; defaults to DefaultAreaCost.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-query-move-along-surface" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>move_along_surface</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn move_along_surface(@spec.NavMesh, Int32, @moonmath.Vec3, @moonmath.Vec3) -&gt; (@moonmath.Vec3, Int32)</code></pre>
+<p class="api-desc">Moves from <code>start</code> toward <code>desired</code> while clamping/sliding along boundary walls so the resulting point never leaves the connected <code>NavMesh</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>start_poly</code></td><td>Starting polygon id.</td></tr>
+<tr><td><code>start</code></td><td>Start position.</td></tr>
+<tr><td><code>desired</code></td><td>Desired target position.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-raycast" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>raycast</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn raycast(@spec.NavMesh, Int32, @moonmath.Vec3, @moonmath.Vec3, steps? : Int32) -&gt; RayHit</code></pre>
+<p class="api-desc">Casts a horizontal ray from <code>start</code> toward <code>goal</code> along connected polygons, stopping at the first unwalkable boundary edge.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>start_poly</code></td><td>Starting polygon id.</td></tr>
+<tr><td><code>start</code></td><td>Ray origin.</td></tr>
+<tr><td><code>goal</code></td><td>Ray target.</td></tr>
+<tr><td><code>steps?</code></td><td>Sample steps (default 32).</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-query-smooth-funnel" data-kind="value" data-pkg="query">
 <div class="api-item-head">
 <h3><code>smooth_funnel</code></h3>
@@ -325,12 +705,178 @@
 <tr><td><code>goal</code></td><td>Exact goal point of the path.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-query-theta-star" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>theta_star</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn theta_star(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; Array[(Int32, Int32)]?</code></pre>
+<p class="api-desc">Finds an any-angle shortest grid path using <code>Theta*</code> line-of-sight parent relaxation (strictly shorter than 8-neighbor grid A* on open fields).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield" data-kind="type" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct FlowField {</code></pre>
+<p class="api-desc">Dijkstra integration flow field mapping every walkable cell to a unit steering direction toward a common goal cell (<code>O(1)</code> lookup per agent).</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>rows</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>costs</code></td><td><code>Array[Double]</code></td><td></td></tr>
+<tr><td><code>dirs</code></td><td><code>Array[@moonmath.Vec2]</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-build" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::build</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::build(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32)) -&gt; Self</code></pre>
+<p class="api-desc">Builds a <code>FlowField</code> pointing toward <code>goal</code> avoiding <code>blocked_cells</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>goal</code></td><td>Target cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-cost" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::cost</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::cost(Self, Int32, Int32) -&gt; Double</code></pre>
+<p class="api-desc">Returns the geodesic distance cost to the goal from cell <code>(x, y)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Flow field.</td></tr>
+<tr><td><code>x</code></td><td>Cell X.</td></tr>
+<tr><td><code>y</code></td><td>Cell Y.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-direction" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::direction</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::direction(Self, Int32, Int32) -&gt; @moonmath.Vec2</code></pre>
+<p class="api-desc">Samples the unit flow direction at integer cell <code>(x, y)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Flow field.</td></tr>
+<tr><td><code>x</code></td><td>Cell X.</td></tr>
+<tr><td><code>y</code></td><td>Cell Y.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-rayhit" data-kind="type" data-pkg="query">
+<div class="api-item-head">
+<h3><code>RayHit</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct RayHit {</code></pre>
+<p class="api-desc">Result of casting a ray across walkable polygons of a <code>NavMesh</code>.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>hit</code></td><td><code>Bool</code></td><td></td></tr>
+<tr><td><code>t</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>pos</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>normal</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>last_poly</code></td><td><code>Int32</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-slicedpathquery" data-kind="type" data-pkg="query">
+<div class="api-item-head">
+<h3><code>SlicedPathQuery</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct SlicedPathQuery {</code></pre>
+<p class="api-desc">Incremental frame-budgeted A* polygon corridor query returning the exact same path as <code>find_poly_path</code> when stepped to completion.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td><code>@spec.NavMesh</code></td><td></td></tr>
+<tr><td><code>start_poly</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>goal_poly</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>open</code></td><td><code>Array[Int32]</code></td><td></td></tr>
+<tr><td><code>closed</code></td><td><code>Array[Bool]</code></td><td></td></tr>
+<tr><td><code>g_cost</code></td><td><code>Array[Double]</code></td><td></td></tr>
+<tr><td><code>parent</code></td><td><code>Array[Int32]</code></td><td></td></tr>
+<tr><td><code>result</code></td><td><code>Array[Int32]?</code></td><td></td></tr>
+<tr><td><code>done</code></td><td><code>Bool</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-slicedpathquery-path" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>SlicedPathQuery::path</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn SlicedPathQuery::path(Self) -&gt; Array[Int32]?</code></pre>
+<p class="api-desc">Returns the completed corridor path, or <code>None</code> if unfinished or unreachable.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Active query.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-slicedpathquery-start" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>SlicedPathQuery::start</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn SlicedPathQuery::start(@spec.NavMesh, Int32, Int32) -&gt; Self</code></pre>
+<p class="api-desc">Starts a new time-sliced A* corridor query.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>start_poly</code></td><td>Start polygon id.</td></tr>
+<tr><td><code>goal_poly</code></td><td>Goal polygon id.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-slicedpathquery-step" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>SlicedPathQuery::step</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn SlicedPathQuery::step(Self, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Expands up to <code>max_iters</code> nodes; returns <code>true</code> when finished.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Active query.</td></tr>
+<tr><td><code>max_iters</code></td><td>Expansion budget for this frame.</td></tr>
+</tbody></table>
+</article>
 </section><section class="api-pkg" id="pkg-crowd" data-pkg="crowd">
 <div class="api-pkg-head"><div>
 <h2><code>moonpath/crowd</code></h2>
-<p class="api-pkg-desc">OrcaAvoidance and the Crowd step loop shared by every agent.</p>
+<p class="api-pkg-desc">OrcaAvoidance, static-wall ORCA, corridor progression, squad formations, and Crowd loop.</p>
 </div>
-<span class="api-count">6 declarations</span></div>
+<span class="api-count">15 declarations</span></div>
+<article class="api-item" id="api-crowd-formation-offsets" data-kind="value" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>formation_offsets</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn formation_offsets(FormationKind, Int32, spacing? : Float) -&gt; Array[@moonmath.Vec2]</code></pre>
+<p class="api-desc">Computes local 2D slot offsets <code>(right, back)</code> for <code>count</code> squad members.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>kind</code></td><td>Formation layout.</td></tr>
+<tr><td><code>count</code></td><td>Number of members.</td></tr>
+<tr><td><code>spacing?</code></td><td>Slot spacing (default 1.5).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-orca-with-walls" data-kind="value" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>orca_with_walls</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn orca_with_walls(@spec.CrowdAgent, ArrayView[@spec.CrowdAgent], ArrayView[WallSegment], Float) -&gt; @moonmath.Vec2</code></pre>
+<p class="api-desc">Computes a safe 2D velocity for <code>agent</code> respecting reciprocal neighbor separation AND hard clearance against static <code>walls</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>agent</code></td><td>Active agent.</td></tr>
+<tr><td><code>others</code></td><td>Neighboring agents.</td></tr>
+<tr><td><code>walls</code></td><td>Static wall segments.</td></tr>
+<tr><td><code>dt</code></td><td>Time step in seconds.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-crowd-crowd" data-kind="type" data-pkg="crowd">
 <div class="api-item-head">
 <h3><code>Crowd</code></h3>
@@ -366,6 +912,71 @@
 <tr><td><code>model</code></td><td>Avoidance model returning one safe velocity per agent.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-crowd-crowdcorridor" data-kind="type" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>CrowdCorridor</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct CrowdCorridor {</code></pre>
+<p class="api-desc">Tracks an agent's active polygon corridor, trimming visited polygons and exposing the next target corner.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>polys</code></td><td><code>Array[Int32]</code></td><td></td></tr>
+<tr><td><code>cursor</code></td><td><code>Int32</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-crowdcorridor-advance" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>CrowdCorridor::advance</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn CrowdCorridor::advance(Self, Int32) -&gt; Unit</code></pre>
+<p class="api-desc">Advances the corridor cursor when the agent enters a later polygon.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Corridor.</td></tr>
+<tr><td><code>current_poly</code></td><td>Current polygon id.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-crowdcorridor-at-goal" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>CrowdCorridor::at_goal</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn CrowdCorridor::at_goal(Self) -&gt; Bool</code></pre>
+<p class="api-desc">Returns <code>true</code> when the agent has reached the final polygon in the corridor.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Corridor.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-crowdcorridor-new" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>CrowdCorridor::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn CrowdCorridor::new(ArrayView[Int32]) -&gt; Self</code></pre>
+<p class="api-desc">Creates a <code>CrowdCorridor</code> from a polygon path.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>path</code></td><td>Initial polygon corridor.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-crowdcorridor-remaining" data-kind="method" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>CrowdCorridor::remaining</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn CrowdCorridor::remaining(Self) -&gt; Array[Int32]</code></pre>
+<p class="api-desc">Returns the remaining polygon ids starting at the current cursor.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Corridor.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-formationkind" data-kind="enum" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>FormationKind</code></h3>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) enum FormationKind {</code></pre>
+<p class="api-desc">Squad formation layouts.</p>
+</article>
 <article class="api-item" id="api-crowd-orcaavoidance" data-kind="type" data-pkg="crowd">
 <div class="api-item-head">
 <h3><code>OrcaAvoidance</code></h3>
@@ -395,6 +1006,178 @@
 </div>
 <pre class="api-sig scroll"><code>pub impl @spec.AvoidanceModel for OrcaAvoidance</code></pre>
 <p class="api-desc">Implements AvoidanceModel: steers away from close neighbours and caps speed.</p>
+</article>
+<article class="api-item" id="api-crowd-wallsegment" data-kind="type" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>WallSegment</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct WallSegment {</code></pre>
+<p class="api-desc">Static 2D boundary wall segment <code>(ax, az) -&gt; (bx, bz)</code> constraining agents.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>a</code></td><td><code>@moonmath.Vec2</code></td><td></td></tr>
+<tr><td><code>b</code></td><td><code>@moonmath.Vec2</code></td><td></td></tr>
+</tbody></table>
+</article>
+</section><section class="api-pkg" id="pkg-octree" data-pkg="octree">
+<div class="api-pkg-head"><div>
+<h2><code>moonpath/octree</code></h2>
+<p class="api-pkg-desc">3D volumetric obstacle-inflated octree navigation, SafeCorridor3D, and orca_3d.</p>
+</div>
+<span class="api-count">12 declarations</span></div>
+<article class="api-item" id="api-octree-orca-3d" data-kind="value" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>orca_3d</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn orca_3d(@moonmath.Vec3, @moonmath.Vec3, Float, Float, ArrayView[(@moonmath.Vec3, Float)]) -&gt; @moonmath.Vec3</code></pre>
+<p class="api-desc">Computes a 3D spherical reciprocal collision-avoidance velocity for a drone or underwater vehicle against nearby neighbor positions and radii.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>pos</code></td><td>Agent position.</td></tr>
+<tr><td><code>pref_vel</code></td><td>Preferred 3D velocity.</td></tr>
+<tr><td><code>radius</code></td><td>Agent radius.</td></tr>
+<tr><td><code>max_speed</code></td><td>Speed limit.</td></tr>
+<tr><td><code>others</code></td><td>Neighbors as <code>(pos, radius)</code>.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-aabb3" data-kind="type" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>Aabb3</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct Aabb3 {</code></pre>
+<p class="api-desc">Axis-aligned 3D bounding box.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>min</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>max</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-aabb3-contains" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>Aabb3::contains</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn Aabb3::contains(Self, @moonmath.Vec3) -&gt; Bool</code></pre>
+<p class="api-desc">Returns <code>true</code> when <code>pt</code> lies inside <code>[min, max]</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Bounding box.</td></tr>
+<tr><td><code>pt</code></td><td>Query point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-aabb3-intersects" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>Aabb3::intersects</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn Aabb3::intersects(Self, Self) -&gt; Bool</code></pre>
+<p class="api-desc">Returns <code>true</code> when two axis-aligned boxes overlap (strictly interior).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>First box.</td></tr>
+<tr><td><code>other</code></td><td>Second box.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-aabb3-new" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>Aabb3::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn Aabb3::new(@moonmath.Vec3, @moonmath.Vec3) -&gt; Self</code></pre>
+<p class="api-desc">Constructs an <code>Aabb3</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>min</code></td><td>Minimum corner.</td></tr>
+<tr><td><code>max</code></td><td>Maximum corner.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav" data-kind="type" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct OctreeNav {</code></pre>
+<p class="api-desc">3D volumetric navigation space backed by an obstacle-free voxel/octree grid with inflation radius clearance.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>origin</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
+<tr><td><code>voxel_size</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>nx</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>ny</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>nz</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>blocked</code></td><td><code>Array[Bool]</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav-add-obstacle" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::add_obstacle</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::add_obstacle(Self, Aabb3, margin? : Float) -&gt; Unit</code></pre>
+<p class="api-desc">Inserts an obstacle bounding box inflated by <code>margin</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Navigation volume.</td></tr>
+<tr><td><code>box</code></td><td>Obstacle AABB.</td></tr>
+<tr><td><code>margin?</code></td><td>Inflation margin (default 0.0).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav-find-corridor" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::find_corridor</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::find_corridor(Self, @moonmath.Vec3, @moonmath.Vec3) -&gt; SafeCorridor3D?</code></pre>
+<p class="api-desc">Finds a collision-free 3D voxel path using 6-neighbor A* and returns its sequence of convex <code>SafeCorridor3D</code> boxes.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Navigation volume.</td></tr>
+<tr><td><code>start</code></td><td>Start point.</td></tr>
+<tr><td><code>goal</code></td><td>Goal point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav-is-free" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::is_free</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::is_free(Self, @moonmath.Vec3) -&gt; Bool</code></pre>
+<p class="api-desc">Checks whether a world-space point lies in obstacle-free space.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Navigation volume.</td></tr>
+<tr><td><code>pt</code></td><td>Query point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav-new" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::new</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::new(@moonmath.Vec3, Float, Int32, Int32, Int32) -&gt; Self</code></pre>
+<p class="api-desc">Creates an empty <code>OctreeNav</code> volume.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>origin</code></td><td>Volume origin.</td></tr>
+<tr><td><code>voxel_size</code></td><td>Voxel edge size.</td></tr>
+<tr><td><code>nx</code></td><td>Cells along X.</td></tr>
+<tr><td><code>ny</code></td><td>Cells along Y.</td></tr>
+<tr><td><code>nz</code></td><td>Cells along Z.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-safecorridor3d" data-kind="type" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>SafeCorridor3D</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct SafeCorridor3D {</code></pre>
+<p class="api-desc">Sequence of collision-free convex axis-aligned boxes guiding 3D flight.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>boxes</code></td><td><code>Array[Aabb3]</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-safecorridor3d-boxes" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>SafeCorridor3D::boxes</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn SafeCorridor3D::boxes(Self) -&gt; Array[Aabb3]</code></pre>
+<p class="api-desc">Returns the convex boxes forming the safe flight corridor.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Safe flight corridor.</td></tr>
+</tbody></table>
 </article>
 </section><section class="api-pkg" id="pkg-laws" data-pkg="laws">
 <div class="api-pkg-head"><div>
@@ -493,7 +1276,7 @@
       <div class="foot-col">
         <h4 data-zh="版次">Edition</h4>
         <span data-zh="版本">Version</span>
-        <span><!--gen:version-->0.1.3<!--/gen--></span>
+        <span><!--gen:version-->0.1.4<!--/gen--></span>
         <span data-zh="修订：双主题">Revision: dual theme</span>
       </div>
     </div>

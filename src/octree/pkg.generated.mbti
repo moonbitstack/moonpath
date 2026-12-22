@@ -1,0 +1,45 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonpath/octree"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
+}
+
+// Values
+pub fn orca_3d(@moonmath.Vec3, @moonmath.Vec3, Float, Float, ArrayView[(@moonmath.Vec3, Float)]) -> @moonmath.Vec3
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Aabb3 {
+  min : @moonmath.Vec3
+  max : @moonmath.Vec3
+}
+pub fn Aabb3::contains(Self, @moonmath.Vec3) -> Bool
+pub fn Aabb3::intersects(Self, Self) -> Bool
+pub fn Aabb3::new(@moonmath.Vec3, @moonmath.Vec3) -> Self
+
+pub struct OctreeNav {
+  origin : @moonmath.Vec3
+  voxel_size : Float
+  nx : Int32
+  ny : Int32
+  nz : Int32
+  blocked : Array[Bool]
+}
+pub fn OctreeNav::add_obstacle(Self, Aabb3, margin? : Float) -> Unit
+pub fn OctreeNav::find_corridor(Self, @moonmath.Vec3, @moonmath.Vec3) -> SafeCorridor3D?
+pub fn OctreeNav::is_free(Self, @moonmath.Vec3) -> Bool
+pub fn OctreeNav::new(@moonmath.Vec3, Float, Int32, Int32, Int32) -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct SafeCorridor3D {
+  boxes : Array[Aabb3]
+}
+pub fn SafeCorridor3D::boxes(Self) -> Array[Aabb3]
+
+// Type aliases
+
+// Traits

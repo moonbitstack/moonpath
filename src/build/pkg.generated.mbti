@@ -3,15 +3,114 @@ package "moonbitstack/moonpath/build"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonmath",
   "moonbitstack/moonpath/spec",
 }
 
 // Values
+pub fn build_compact_heightfield(Heightfield, agent_height? : Float) -> CompactHeightfield
+
+pub fn build_distance_field(CompactHeightfield) -> Int32
+
+pub fn build_from_triangles(ArrayView[Triangle3], VoxelConfig, agent_height? : Float, agent_radius? : Float, max_climb? : Float) -> @spec.NavMesh
+
 pub fn build_grid_navmesh(Int32, Int32, Float, Array[(Int32, Int32)]) -> @spec.NavMesh
+
+pub fn build_navmesh_from_compact(CompactHeightfield, max_climb? : Float) -> @spec.NavMesh
+
+pub fn build_regions(CompactHeightfield, max_climb? : Float) -> Int32
+
+pub fn erode_walkable_area(CompactHeightfield, agent_radius? : Float) -> Unit
+
+pub fn voxelize_triangles(ArrayView[Triangle3], VoxelConfig) -> Heightfield
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BoxObstacle {
+  id : Int32
+  min_x : Float
+  min_z : Float
+  max_x : Float
+  max_z : Float
+}
+
+pub struct CompactHeightfield {
+  width : Int32
+  depth : Int32
+  bmin : @moonmath.Vec3
+  cell_size : Float
+  cell_height : Float
+  columns : Array[Array[CompactSpan]]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CompactSpan {
+  y : Int32
+  h : Int32
+  mut area : Int32
+  mut dist : Int32
+  mut region : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CylinderObstacle {
+  id : Int32
+  cx : Float
+  cz : Float
+  radius : Float
+}
+
+pub struct Heightfield {
+  width : Int32
+  depth : Int32
+  bmin : @moonmath.Vec3
+  cell_size : Float
+  cell_height : Float
+  columns : Array[Array[SolidSpan]]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OffMeshLink {
+  from_poly : Int32
+  to_poly : Int32
+  bidirectional : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SolidSpan {
+  smin : Int32
+  smax : Int32
+  area : Int32
+}
+
+pub struct TileCache {
+  cols : Int32
+  rows : Int32
+  cell_size : Float
+  base_blocked : Array[(Int32, Int32)]
+  boxes : Array[BoxObstacle]
+  cylinders : Array[CylinderObstacle]
+  links : Array[OffMeshLink]
+  mut next_id : Int32
+}
+pub fn TileCache::add_box(Self, Float, Float, Float, Float) -> Int32
+pub fn TileCache::add_cylinder(Self, Float, Float, Float) -> Int32
+pub fn TileCache::add_link(Self, Int32, Int32, bidirectional? : Bool) -> Unit
+pub fn TileCache::new(Int32, Int32, Float, base_blocked? : Array[(Int32, Int32)]) -> Self
+pub fn TileCache::rebuild(Self) -> @spec.NavMesh
+pub fn TileCache::remove_obstacle(Self, Int32) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Triangle3 {
+  a : @moonmath.Vec3
+  b : @moonmath.Vec3
+  c : @moonmath.Vec3
+  area : Int32
+}
+pub fn Triangle3::new(@moonmath.Vec3, @moonmath.Vec3, @moonmath.Vec3, area? : Int32) -> Self
+
 #derive(Eq, @debug.Debug)
 pub(all) struct VoxelConfig {
   cell_size : Float

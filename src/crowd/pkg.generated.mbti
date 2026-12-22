@@ -2,11 +2,15 @@
 package "moonbitstack/moonpath/crowd"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonmath",
   "moonbitstack/moonpath/spec",
 }
 
 // Values
+pub fn formation_offsets(FormationKind, Int32, spacing? : Float) -> Array[@moonmath.Vec2]
+
+pub fn orca_with_walls(@spec.CrowdAgent, ArrayView[@spec.CrowdAgent], ArrayView[WallSegment], Float) -> @moonmath.Vec2
 
 // Errors
 
@@ -17,11 +21,33 @@ pub struct Crowd {
 pub fn Crowd::new(Array[@spec.CrowdAgent]) -> Self
 pub fn Crowd::step(Self, Float, &@spec.AvoidanceModel) -> Unit
 
+pub struct CrowdCorridor {
+  polys : Array[Int32]
+  mut cursor : Int32
+}
+pub fn CrowdCorridor::advance(Self, Int32) -> Unit
+pub fn CrowdCorridor::at_goal(Self) -> Bool
+pub fn CrowdCorridor::new(ArrayView[Int32]) -> Self
+pub fn CrowdCorridor::remaining(Self) -> Array[Int32]
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FormationKind {
+  Line
+  Wedge
+  Ring
+}
+
 pub struct OrcaAvoidance {
   time_horizon : Float
 }
 pub fn OrcaAvoidance::new(time_horizon? : Float) -> Self
 pub impl @spec.AvoidanceModel for OrcaAvoidance
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WallSegment {
+  a : @moonmath.Vec2
+  b : @moonmath.Vec2
+}
 
 // Type aliases
 

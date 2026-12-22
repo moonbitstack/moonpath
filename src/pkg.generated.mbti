@@ -9,6 +9,8 @@ import {
 // Values
 pub fn build_grid(Int32, Int32, Float, Array[(Int32, Int32)]) -> @spec.NavMesh
 
+pub fn export_wireframe(@spec.NavMesh) -> Array[(@moonmath.Vec3, @moonmath.Vec3)]
+
 pub fn find_path(@spec.NavMesh, @moonmath.Vec3, @moonmath.Vec3) -> Array[@moonmath.Vec3]
 
 pub fn find_poly(@spec.NavMesh, @moonmath.Vec3) -> Int32?

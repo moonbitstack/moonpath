@@ -1,4 +1,5 @@
 import {
   "moonbitstack/moonpath/spec",
   "moonbitstack/moonmath",
+  "moonbitlang/core/math",
 }

@@ -25,7 +25,9 @@ PACKAGES = [
     ("moonpath/query", SRC / "query", "query",
      "Polygon lookup, A* corridor query with AreaCostFilter and funnel smoothing."),
     ("moonpath/crowd", SRC / "crowd", "crowd",
-     "OrcaAvoidance and the Crowd step loop shared by every agent."),
+     "OrcaAvoidance, static-wall ORCA, corridor progression, squad formations, and Crowd loop."),
+    ("moonpath/octree", SRC / "octree", "octree",
+     "3D volumetric obstacle-inflated octree navigation, SafeCorridor3D, and orca_3d."),
     ("moonpath/laws", SRC / "laws", "laws",
      "Five proved invariants checked by the formal proof pipeline."),
 ]
@@ -96,6 +98,47 @@ FUNC_PARAMS = {
         ("rows", "Number of rows."),
         ("cols", "Number of columns."),
     ],
+    "export_wireframe": [("mesh", "Navigation mesh to export.")],
+    "Triangle3::new": [("a", "First vertex."), ("b", "Second vertex."), ("c", "Third vertex."), ("area?", "Area id (default 1).")],
+    "voxelize_triangles": [("tris", "World-space triangles."), ("config", "Voxelization settings.")],
+    "build_compact_heightfield": [("hf", "Raw heightfield."), ("agent_height?", "Minimum headroom (default 1.6).")],
+    "erode_walkable_area": [("chf", "Compact heightfield to erode."), ("agent_radius?", "Clearance radius (default 0.25).")],
+    "build_distance_field": [("chf", "Compact heightfield.")],
+    "build_regions": [("chf", "Compact heightfield."), ("max_climb?", "Maximum step height (default 0.5).")],
+    "build_navmesh_from_compact": [("chf", "Compact heightfield."), ("max_climb?", "Maximum step height (default 0.5).")],
+    "build_from_triangles": [("tris", "World-space triangles."), ("config", "Voxelization settings."), ("agent_height?", "Minimum headroom."), ("agent_radius?", "Clearance radius."), ("max_climb?", "Maximum step height.")],
+    "TileCache::new": [("cols", "Grid columns."), ("rows", "Grid rows."), ("cell_size", "Cell edge length."), ("base_blocked?", "Static blocked cells.")],
+    "TileCache::add_box": [("self", "Tile cache."), ("min_x", "Minimum X."), ("min_z", "Minimum Z."), ("max_x", "Maximum X."), ("max_z", "Maximum Z.")],
+    "TileCache::add_cylinder": [("self", "Tile cache."), ("cx", "Center X."), ("cz", "Center Z."), ("radius", "Obstacle radius.")],
+    "TileCache::remove_obstacle": [("self", "Tile cache."), ("id", "Obstacle handle id.")],
+    "TileCache::add_link": [("self", "Tile cache."), ("from_poly", "Source polygon id."), ("to_poly", "Destination polygon id."), ("bidirectional?", "Link both directions (default true).")],
+    "TileCache::rebuild": [("self", "Tile cache.")],
+    "find_nearest_point": [("mesh", "Navigation mesh."), ("pt", "Query point.")],
+    "SlicedPathQuery::start": [("mesh", "Navigation mesh."), ("start_poly", "Start polygon id."), ("goal_poly", "Goal polygon id.")],
+    "SlicedPathQuery::step": [("self", "Active query."), ("max_iters", "Expansion budget for this frame.")],
+    "SlicedPathQuery::path": [("self", "Active query.")],
+    "raycast": [("mesh", "Navigation mesh."), ("start_poly", "Starting polygon id."), ("start", "Ray origin."), ("goal", "Ray target."), ("steps?", "Sample steps (default 32).")],
+    "move_along_surface": [("mesh", "Navigation mesh."), ("start_poly", "Starting polygon id."), ("start", "Start position."), ("desired", "Desired target position.")],
+    "distance_to_wall": [("mesh", "Navigation mesh."), ("poly_id", "Current polygon id."), ("pos", "Query position."), ("max_radius?", "Probe radius (default 10.0).")],
+    "theta_star": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "FlowField::build": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("goal", "Target cell.")],
+    "FlowField::direction": [("self", "Flow field."), ("x", "Cell X."), ("y", "Cell Y.")],
+    "FlowField::cost": [("self", "Flow field."), ("x", "Cell X."), ("y", "Cell Y.")],
+    "orca_with_walls": [("agent", "Active agent."), ("others", "Neighboring agents."), ("walls", "Static wall segments."), ("dt", "Time step in seconds.")],
+    "CrowdCorridor::new": [("path", "Initial polygon corridor.")],
+    "CrowdCorridor::advance": [("self", "Corridor."), ("current_poly", "Current polygon id.")],
+    "CrowdCorridor::remaining": [("self", "Corridor.")],
+    "CrowdCorridor::at_goal": [("self", "Corridor.")],
+    "formation_offsets": [("kind", "Formation layout."), ("count", "Number of members."), ("spacing?", "Slot spacing (default 1.5).")],
+    "Aabb3::new": [("min", "Minimum corner."), ("max", "Maximum corner.")],
+    "Aabb3::intersects": [("self", "First box."), ("other", "Second box.")],
+    "Aabb3::contains": [("self", "Bounding box."), ("pt", "Query point.")],
+    "SafeCorridor3D::boxes": [("self", "Safe flight corridor.")],
+    "OctreeNav::new": [("origin", "Volume origin."), ("voxel_size", "Voxel edge size."), ("nx", "Cells along X."), ("ny", "Cells along Y."), ("nz", "Cells along Z.")],
+    "OctreeNav::add_obstacle": [("self", "Navigation volume."), ("box", "Obstacle AABB."), ("margin?", "Inflation margin (default 0.0).")],
+    "OctreeNav::is_free": [("self", "Navigation volume."), ("pt", "Query point.")],
+    "OctreeNav::find_corridor": [("self", "Navigation volume."), ("start", "Start point."), ("goal", "Goal point.")],
+    "orca_3d": [("pos", "Agent position."), ("pref_vel", "Preferred 3D velocity."), ("radius", "Agent radius."), ("max_speed", "Speed limit."), ("others", "Neighbors as `(pos, radius)`.")],
 }
 
 FIELD_DOCS = {
@@ -126,6 +169,7 @@ IMPL_DOCS = {
 KIND_LABEL = {
     "value": "function",
     "type": "struct",
+    "enum": "enum",
     "method": "method",
     "impl": "impl",
     "trait": "trait",
@@ -160,7 +204,7 @@ def extract_docs(directory):
             if trait_match:
                 trait = trait_match.group(1)
             if pending:
-                decl = re.match(r"pub(?:\([^)]*\))?\s+(?:fn|struct|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", line)
+                decl = re.match(r"pub(?:\([^)]*\))?\s+(?:fn|struct|enum|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", line)
                 if decl:
                     docs[decl.group(1)] = " ".join(pending)
                 else:
@@ -209,6 +253,14 @@ def parse_mbti(short, directory):
         if section == "values" and line.startswith("pub fn "):
             name = re.match(r"pub fn ([A-Za-z0-9_]+)", line).group(1)
             entries.append({"kind": "value", "name": name, "sig": line})
+        elif line.startswith("pub(all) enum ") or line.startswith("pub enum "):
+            name = re.search(r"enum\s+([A-Za-z0-9_]+)", line).group(1)
+            j = i + 1
+            while j < len(lines) and lines[j].strip() != "}":
+                j += 1
+            entries.append({"kind": "enum", "name": name, "sig": line})
+            i = j + 1
+            continue
         elif line.startswith("pub(all) struct ") or line.startswith("pub struct "):
             name = re.search(r"struct\s+([A-Za-z0-9_]+)", line).group(1)
             fields = []

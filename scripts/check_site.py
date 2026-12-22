@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 PAGES = ["index.html", "guide.html", "playground.html", "api.html"]
-PACKAGES = ["moonpath", "spec", "build", "query", "crowd", "laws"]
+PACKAGES = ["moonpath", "spec", "build", "query", "crowd", "octree", "laws"]
 problems = []
 
 
