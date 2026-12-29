@@ -8,9 +8,13 @@ import {
 }
 
 // Values
+pub fn agent_orca_line(@spec.CrowdAgent, @spec.CrowdAgent, Float, Float) -> OrcaLine
+
+pub fn extract_boundary_walls(@spec.NavMesh) -> Array[WallSegment]
+
 pub fn formation_offsets(FormationKind, Int32, spacing? : Float) -> Array[@moonmath.Vec2]
 
-pub fn orca_with_walls(@spec.CrowdAgent, ArrayView[@spec.CrowdAgent], ArrayView[WallSegment], Float) -> @moonmath.Vec2
+pub fn orca_with_walls(@spec.CrowdAgent, ArrayView[@spec.CrowdAgent], ArrayView[WallSegment], Float, time_horizon? : Float) -> @moonmath.Vec2
 
 // Errors
 
@@ -39,9 +43,16 @@ pub(all) enum FormationKind {
 
 pub struct OrcaAvoidance {
   time_horizon : Float
+  walls : Array[WallSegment]
 }
-pub fn OrcaAvoidance::new(time_horizon? : Float) -> Self
+pub fn OrcaAvoidance::new(time_horizon? : Float, walls? : Array[WallSegment]) -> Self
 pub impl @spec.AvoidanceModel for OrcaAvoidance
+
+#derive(Eq, @debug.Debug)
+pub(all) struct OrcaLine {
+  point : @moonmath.Vec2
+  dir : @moonmath.Vec2
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct WallSegment {

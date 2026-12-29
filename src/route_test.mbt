@@ -101,7 +101,7 @@ test "area cost filter changes which corridor is cheapest" {
 }
 
 ///|
-test "smooth_funnel keeps endpoints and inserts interior centres" {
+test "smooth_funnel straightens straight corridor to endpoints" {
   let mesh = @moonpath.build_grid(3, 1, 1.0, [])
   let start = @moonmath.Vec3::new(0.5, 0.0, 0.5)
   let goal = @moonmath.Vec3::new(2.5, 0.0, 0.5)
@@ -111,11 +111,9 @@ test "smooth_funnel keeps endpoints and inserts interior centres" {
   assert_eq(@query.smooth_funnel(mesh, one[:], start, goal).length(), 2)
   let three = [0, 1, 2]
   let pts = @query.smooth_funnel(mesh, three[:], start, goal)
-  assert_eq(pts.length(), 3)
+  assert_eq(pts.length(), 2)
   assert_eq(pts[0].x, 0.5)
-  assert_eq(pts[1].x, 1.5)
-  assert_eq(pts[1].z, 0.5)
-  assert_eq(pts[2].x, 2.5)
+  assert_eq(pts[1].x, 2.5)
 }
 
 ///|

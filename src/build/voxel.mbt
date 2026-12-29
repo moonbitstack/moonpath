@@ -302,3 +302,52 @@ pub fn erode_walkable_area(
     }
   }
 }
+
+///|
+/// Validates `cfg`, enforces `max_voxels`, and voxelizes 3D triangles.
+pub fn voxelize_checked(
+  tris : ArrayView[Triangle3],
+  cfg : @spec.NavBuildConfig,
+) -> Heightfield raise @spec.PathError {
+  cfg.validate()
+  if tris.is_empty() {
+    return {
+      width: 0,
+      depth: 0,
+      bmin: @moonmath.Vec3::new(0.0, 0.0, 0.0),
+      cell_size: cfg.cell_size,
+      cell_height: cfg.cell_height,
+      columns: [],
+    }
+  }
+  let mut minx = tris[0].a.x
+  let mut maxx = minx
+  let mut minz = tris[0].a.z
+  let mut maxz = minz
+  for t in tris {
+    for v in [t.a, t.b, t.c] {
+      if v.x < minx {
+        minx = v.x
+      }
+      if v.x > maxx {
+        maxx = v.x
+      }
+      if v.z < minz {
+        minz = v.z
+      }
+      if v.z > maxz {
+        maxz = v.z
+      }
+    }
+  }
+  let w = ((maxx - minx) / cfg.cell_size).floor().to_int64() + 1L
+  let d = ((maxz - minz) / cfg.cell_size).floor().to_int64() + 1L
+  if w * d > cfg.max_voxels.to_int64() {
+    raise @spec.PathError::exceeded("voxel grid exceeds max_voxels limit")
+  }
+  voxelize_triangles(tris, {
+    cell_size: cfg.cell_size,
+    cell_height: cfg.cell_height,
+    walkable_slope_deg: cfg.max_slope_deg,
+  })
+}

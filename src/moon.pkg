@@ -9,4 +9,5 @@ import {
   "moonbitstack/moonpath/crowd",
   "moonbitstack/moonpath/octree",
   "moonbitstack/moonpath/laws",
+  "moonbitlang/core/math",
 } for "test"

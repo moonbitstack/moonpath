@@ -1,3 +1,4 @@
 import {
   "moonbitstack/moonmath",
+  "moonbitstack/moonstl/heap",
 }

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonpath"
 
-version = "0.1.6"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -35,7 +35,7 @@ description = "3D voxel NavMesh builder, tiled dynamic obstacles, BVH/sliced A*,
 source = "src"
 
 import {
-  "moonbitstack/moongraph@0.4.2",
-  "moonbitstack/moonmath@0.5.1",
-  "moonbitstack/moonstl@0.7.2",
+  "moonbitstack/moongraph@0.5.0",
+  "moonbitstack/moonmath@0.6.0",
+  "moonbitstack/moonstl@0.8.0",
 }

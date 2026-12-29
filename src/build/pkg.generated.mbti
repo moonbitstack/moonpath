@@ -10,6 +10,8 @@ import {
 // Values
 pub fn build_compact_heightfield(Heightfield, agent_height? : Float) -> CompactHeightfield
 
+pub fn build_detail_mesh(@spec.NavMesh, CompactHeightfield) -> DetailMesh
+
 pub fn build_distance_field(CompactHeightfield) -> Int32
 
 pub fn build_from_triangles(ArrayView[Triangle3], VoxelConfig, agent_height? : Float, agent_radius? : Float, max_climb? : Float) -> @spec.NavMesh
@@ -18,9 +20,17 @@ pub fn build_grid_navmesh(Int32, Int32, Float, Array[(Int32, Int32)]) -> @spec.N
 
 pub fn build_navmesh_from_compact(CompactHeightfield, max_climb? : Float) -> @spec.NavMesh
 
+pub fn build_poly_mesh(CompactHeightfield, max_climb? : Float) -> @spec.NavMesh
+
 pub fn build_regions(CompactHeightfield, max_climb? : Float) -> Int32
 
+pub fn douglas_peucker(ArrayView[@moonmath.Vec2], Float) -> Array[@moonmath.Vec2]
+
 pub fn erode_walkable_area(CompactHeightfield, agent_radius? : Float) -> Unit
+
+pub fn merge_grid_polys(Int32, Int32, Float, Array[(Int32, Int32)]) -> @spec.NavMesh
+
+pub fn voxelize_checked(ArrayView[Triangle3], @spec.NavBuildConfig) -> Heightfield raise @spec.PathError
 
 pub fn voxelize_triangles(ArrayView[Triangle3], VoxelConfig) -> Heightfield
 
@@ -62,6 +72,17 @@ pub(all) struct CylinderObstacle {
   radius : Float
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct DetailMesh {
+  samples : Array[DetailSample]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DetailSample {
+  poly_id : Int32
+  pos : @moonmath.Vec3
+}
+
 pub struct Heightfield {
   width : Int32
   depth : Int32
@@ -76,6 +97,8 @@ pub(all) struct OffMeshLink {
   from_poly : Int32
   to_poly : Int32
   bidirectional : Bool
+  radius : Float
+  area : Int32
 }
 
 #derive(Eq, @debug.Debug)
@@ -89,16 +112,26 @@ pub struct TileCache {
   cols : Int32
   rows : Int32
   cell_size : Float
+  tile_size : Int32
+  tiles_x : Int32
+  tiles_z : Int32
   base_blocked : Array[(Int32, Int32)]
   boxes : Array[BoxObstacle]
   cylinders : Array[CylinderObstacle]
   links : Array[OffMeshLink]
+  dirty : Array[Bool]
+  tile_cells : Array[Array[(Int32, Int32)]]
   mut next_id : Int32
+  mut last_rebuilt : Int32
 }
 pub fn TileCache::add_box(Self, Float, Float, Float, Float) -> Int32
 pub fn TileCache::add_cylinder(Self, Float, Float, Float) -> Int32
 pub fn TileCache::add_link(Self, Int32, Int32, bidirectional? : Bool) -> Unit
+pub fn TileCache::add_link_ex(Self, Int32, Int32, bidirectional? : Bool, radius? : Float, area? : Int32) -> Unit
+pub fn TileCache::dirty_count(Self) -> Int32
+pub fn TileCache::last_rebuilt_tiles(Self) -> Int32
 pub fn TileCache::new(Int32, Int32, Float, base_blocked? : Array[(Int32, Int32)]) -> Self
+pub fn TileCache::new_tiled(Int32, Int32, Float, tile_size? : Int32, base_blocked? : Array[(Int32, Int32)]) -> Self
 pub fn TileCache::rebuild(Self) -> @spec.NavMesh
 pub fn TileCache::remove_obstacle(Self, Int32) -> Unit
 

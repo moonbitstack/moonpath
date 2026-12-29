@@ -1,4 +1,96 @@
 ///|
+fn poly_aabb(poly : @spec.NavPoly) -> @moonmath.Aabb3 {
+  if poly.verts.is_empty() {
+    return @moonmath.Aabb3::new(poly.center, poly.center)
+  }
+  let mut minx = poly.verts[0].x
+  let mut miny = poly.verts[0].y
+  let mut minz = poly.verts[0].z
+  let mut maxx = minx
+  let mut maxy = miny
+  let mut maxz = minz
+  for v in poly.verts {
+    if v.x < minx {
+      minx = v.x
+    }
+    if v.y < miny {
+      miny = v.y
+    }
+    if v.z < minz {
+      minz = v.z
+    }
+    if v.x > maxx {
+      maxx = v.x
+    }
+    if v.y > maxy {
+      maxy = v.y
+    }
+    if v.z > maxz {
+      maxz = v.z
+    }
+  }
+  @moonmath.Aabb3::new(
+    @moonmath.Vec3::new(minx, miny - 0.1, minz),
+    @moonmath.Vec3::new(maxx, maxy + 0.1, maxz),
+  )
+}
+
+///|
+/// Builds a `@spatial.Bvh3` acceleration tree over all polygons in `mesh`.
+pub fn build_nav_bvh(mesh : @spec.NavMesh) -> @spatial.Bvh3[Int32] {
+  let items : Array[(@moonmath.Aabb3, Int32)] = []
+  for p in mesh.polys {
+    items.push((poly_aabb(p), p.id))
+  }
+  @spatial.Bvh3::build(items)
+}
+
+///|
+/// Locates the polygon containing or closest to `pt` using a prebuilt `Bvh3`.
+pub fn find_poly_bvh(
+  mesh : @spec.NavMesh,
+  bvh : @spatial.Bvh3[Int32],
+  pt : @moonmath.Vec3,
+) -> Int32? {
+  if mesh.polys.is_empty() {
+    return None
+  }
+  let hits = bvh.query_point(pt)
+  if !hits.is_empty() {
+    let mut best = hits[0]
+    let mut best_dy = (mesh.polys[best].center.y - pt.y).abs()
+    for pid in hits {
+      let dy = (mesh.polys[pid].center.y - pt.y).abs()
+      if dy < best_dy {
+        best_dy = dy
+        best = pid
+      }
+    }
+    return Some(best)
+  }
+  match bvh.nearest(pt) {
+    Some((_, pid)) => Some(pid)
+    None => find_poly(mesh, pt)
+  }
+}
+
+///|
+/// Returns the nearest polygon id and surface-projected point using `Bvh3`.
+pub fn find_nearest_point_bvh(
+  mesh : @spec.NavMesh,
+  bvh : @spatial.Bvh3[Int32],
+  pt : @moonmath.Vec3,
+) -> (Int32, @moonmath.Vec3)? {
+  match find_poly_bvh(mesh, bvh, pt) {
+    Some(pid) => {
+      let p = mesh.polys[pid]
+      Some((pid, @moonmath.Vec3::new(pt.x, p.center.y, pt.z)))
+    }
+    None => None
+  }
+}
+
+///|
 /// Returns the polygon whose centre is closest to `pt`, or `None` when the mesh is empty.
 pub fn find_poly(mesh : @spec.NavMesh, pt : @moonmath.Vec3) -> Int32? {
   let mut best_id : Int32? = None
@@ -16,7 +108,7 @@ pub fn find_poly(mesh : @spec.NavMesh, pt : @moonmath.Vec3) -> Int32? {
 }
 
 ///|
-/// Finds a polygon corridor from `start_poly` to `goal_poly` with A* over the polygon graph.
+/// Finds a polygon corridor from `start_poly` to `goal_poly` with binary-heap A*.
 /// Costs are multiplied by `filter`; returns `None` for out-of-range ids or no route.
 pub fn find_poly_path(
   mesh : @spec.NavMesh,
@@ -24,29 +116,30 @@ pub fn find_poly_path(
   goal_poly : Int32,
   filter~ : &@spec.AreaCostFilter = @spec.DefaultAreaCost::new(),
 ) -> Array[Int32]? {
-  if start_poly < 0 ||
-    start_poly >= mesh.polys.length() ||
-    goal_poly < 0 ||
-    goal_poly >= mesh.polys.length() {
+  let n = mesh.polys.length()
+  if start_poly < 0 || start_poly >= n || goal_poly < 0 || goal_poly >= n {
     return None
   }
   if start_poly == goal_poly {
     return Some([start_poly])
   }
-  let g : @moongraph.Graph[Int32, Double] = @moongraph.Graph::new(directed=true)
-  for p in mesh.polys {
-    ignore(g.add_node(p.id))
-  }
-  for p in mesh.polys {
-    for nid in p.neighbors {
-      let np = mesh.polys[nid]
-      let dx = (np.center.x - p.center.x).to_double()
-      let dz = (np.center.z - p.center.z).to_double()
-      let dist = (dx * dx + dz * dz).sqrt()
-      let w = dist * filter.cost(np.area)
-      ignore(g.add_edge(p.id, nid, w))
+  let g_cost = Array::make(n, 1.0e30)
+  let parent = Array::make(n, -1)
+  let closed = Array::make(n, false)
+  g_cost[start_poly] = 0.0
+  parent[start_poly] = start_poly
+  let pq : @heap.IndexHeap[(Double, Int32)] = @heap.IndexHeap::new_by(cmp=fn(
+    a,
+    b,
+  ) {
+    if a.0 < b.0 {
+      -1
+    } else if a.0 > b.0 {
+      1
+    } else {
+      a.1 - b.1
     }
-  }
+  })
   let goal_c = mesh.polys[goal_poly].center
   let est = fn(u : Int32) -> Double {
     let uc = mesh.polys[u].center
@@ -54,31 +147,135 @@ pub fn find_poly_path(
     let dz = (goal_c.z - uc.z).to_double()
     (dx * dx + dz * dz).sqrt()
   }
-  let weights = g.weights(fn(cost) { cost })
-  let res = @path.astar(g, start_poly, goal_poly, weight=weights, estimate=est) catch {
-    _ => return None
+  ignore(pq.insert((est(start_poly), start_poly)))
+  while !pq.is_empty() {
+    let (_, u) = pq.pop().unwrap()
+    if closed[u] {
+      continue
+    }
+    if u == goal_poly {
+      let path : Array[Int32] = []
+      let mut cur = u
+      while cur != parent[cur] {
+        path.push(cur)
+        cur = parent[cur]
+      }
+      path.push(start_poly)
+      path.rev_in_place()
+      return Some(path)
+    }
+    closed[u] = true
+    let uc = mesh.polys[u].center
+    for nid in mesh.polys[u].neighbors {
+      if nid < 0 || nid >= n || closed[nid] {
+        continue
+      }
+      let np = mesh.polys[nid]
+      let dx = (np.center.x - uc.x).to_double()
+      let dz = (np.center.z - uc.z).to_double()
+      let step = (dx * dx + dz * dz).sqrt() * filter.cost(np.area)
+      let ng = g_cost[u] + step
+      if ng < g_cost[nid] {
+        g_cost[nid] = ng
+        parent[nid] = u
+        ignore(pq.insert((ng + est(nid), nid)))
+      }
+    }
   }
-  res.path_to(goal_poly)
+  None
 }
 
 ///|
-/// Turns a polygon path into points from `start` through interior polygon centres to `goal`.
-/// An empty polygon path yields an empty list.
-pub fn smooth_funnel(
+/// Finds a polygon corridor honoring both area costs and capability bit masks.
+pub fn find_poly_path_masked(
   mesh : @spec.NavMesh,
-  poly_path : ArrayView[Int32],
-  start : @moonmath.Vec3,
-  goal : @moonmath.Vec3,
-) -> Array[@moonmath.Vec3] {
-  if poly_path.length() == 0 {
-    return []
+  start_poly : Int32,
+  goal_poly : Int32,
+  flags : ArrayView[UInt32],
+  cost_filter : &@spec.AreaCostFilter,
+  mask_filter : &@spec.AreaMaskFilter,
+) -> Array[Int32]? {
+  let n = mesh.polys.length()
+  if start_poly < 0 || start_poly >= n || goal_poly < 0 || goal_poly >= n {
+    return None
   }
-  let out : Array[@moonmath.Vec3] = [start]
-  for i = 1; i + 1 < poly_path.length(); i = i + 1 {
-    out.push(mesh.polys[poly_path[i]].center)
+  let get_flag = fn(id : Int32) -> UInt32 {
+    if id >= 0 && id < flags.length() {
+      flags[id]
+    } else {
+      0U
+    }
   }
-  out.push(goal)
-  out
+  if !mask_filter.pass_filter(mesh.polys[start_poly].area, get_flag(start_poly)) ||
+    !mask_filter.pass_filter(mesh.polys[goal_poly].area, get_flag(goal_poly)) {
+    return None
+  }
+  if start_poly == goal_poly {
+    return Some([start_poly])
+  }
+  let g_cost = Array::make(n, 1.0e30)
+  let parent = Array::make(n, -1)
+  let closed = Array::make(n, false)
+  g_cost[start_poly] = 0.0
+  parent[start_poly] = start_poly
+  let pq : @heap.IndexHeap[(Double, Int32)] = @heap.IndexHeap::new_by(cmp=fn(
+    a,
+    b,
+  ) {
+    if a.0 < b.0 {
+      -1
+    } else if a.0 > b.0 {
+      1
+    } else {
+      a.1 - b.1
+    }
+  })
+  let goal_c = mesh.polys[goal_poly].center
+  let est = fn(u : Int32) -> Double {
+    let uc = mesh.polys[u].center
+    let dx = (goal_c.x - uc.x).to_double()
+    let dz = (goal_c.z - uc.z).to_double()
+    (dx * dx + dz * dz).sqrt()
+  }
+  ignore(pq.insert((est(start_poly), start_poly)))
+  while !pq.is_empty() {
+    let (_, u) = pq.pop().unwrap()
+    if closed[u] {
+      continue
+    }
+    if u == goal_poly {
+      let path : Array[Int32] = []
+      let mut cur = u
+      while cur != parent[cur] {
+        path.push(cur)
+        cur = parent[cur]
+      }
+      path.push(start_poly)
+      path.rev_in_place()
+      return Some(path)
+    }
+    closed[u] = true
+    let uc = mesh.polys[u].center
+    for nid in mesh.polys[u].neighbors {
+      if nid < 0 || nid >= n || closed[nid] {
+        continue
+      }
+      let np = mesh.polys[nid]
+      if !mask_filter.pass_filter(np.area, get_flag(nid)) {
+        continue
+      }
+      let dx = (np.center.x - uc.x).to_double()
+      let dz = (np.center.z - uc.z).to_double()
+      let ng = g_cost[u] +
+        (dx * dx + dz * dz).sqrt() * cost_filter.cost(np.area)
+      if ng < g_cost[nid] {
+        g_cost[nid] = ng
+        parent[nid] = u
+        ignore(pq.insert((ng + est(nid), nid)))
+      }
+    }
+  }
+  None
 }
 
 ///|
@@ -94,126 +291,4 @@ pub fn find_nearest_point(
     }
     None => None
   }
-}
-
-///|
-/// Incremental frame-budgeted A* polygon corridor query returning the exact
-/// same path as `find_poly_path` when stepped to completion.
-pub struct SlicedPathQuery {
-  mesh : @spec.NavMesh
-  start_poly : Int32
-  goal_poly : Int32
-  open : Array[Int32]
-  closed : Array[Bool]
-  g_cost : Array[Double]
-  parent : Array[Int32]
-  mut result : Array[Int32]?
-  mut done : Bool
-}
-
-///|
-/// Starts a new time-sliced A* corridor query.
-pub fn SlicedPathQuery::start(
-  mesh : @spec.NavMesh,
-  start_poly : Int32,
-  goal_poly : Int32,
-) -> SlicedPathQuery {
-  let n = mesh.polys.length()
-  let closed = Array::make(n, false)
-  let g_cost = Array::make(n, 1.0e30)
-  let parent = Array::make(n, -1)
-  if start_poly < 0 || start_poly >= n || goal_poly < 0 || goal_poly >= n {
-    return {
-      mesh,
-      start_poly,
-      goal_poly,
-      open: [],
-      closed,
-      g_cost,
-      parent,
-      result: None,
-      done: true,
-    }
-  }
-  g_cost[start_poly] = 0.0
-  parent[start_poly] = start_poly
-  {
-    mesh,
-    start_poly,
-    goal_poly,
-    open: [start_poly],
-    closed,
-    g_cost,
-    parent,
-    result: None,
-    done: false,
-  }
-}
-
-///|
-/// Expands up to `max_iters` nodes; returns `true` when finished.
-pub fn SlicedPathQuery::step(self : SlicedPathQuery, max_iters : Int32) -> Bool {
-  if self.done {
-    return true
-  }
-  let goal_c = self.mesh.polys[self.goal_poly].center
-  let mut it = 0
-  while !self.open.is_empty() && it < max_iters {
-    it = it + 1
-    let mut bi = 0
-    let mut bf = 1.0e30
-    for i in 0..<self.open.length() {
-      let u = self.open[i]
-      let uc = self.mesh.polys[u].center
-      let dx = (goal_c.x - uc.x).to_double()
-      let dz = (goal_c.z - uc.z).to_double()
-      let f = self.g_cost[u] + (dx * dx + dz * dz).sqrt()
-      if f < bf {
-        bf = f
-        bi = i
-      }
-    }
-    let u = self.open.remove(bi)
-    if u == self.goal_poly {
-      let path : Array[Int32] = []
-      let mut cur = u
-      while cur != self.parent[cur] {
-        path.push(cur)
-        cur = self.parent[cur]
-      }
-      path.push(self.start_poly)
-      path.rev_in_place()
-      self.result = Some(path)
-      self.done = true
-      return true
-    }
-    self.closed[u] = true
-    let uc = self.mesh.polys[u].center
-    for nid in self.mesh.polys[u].neighbors {
-      if self.closed[nid] {
-        continue
-      }
-      let nc = self.mesh.polys[nid].center
-      let dx = (nc.x - uc.x).to_double()
-      let dz = (nc.z - uc.z).to_double()
-      let ng = self.g_cost[u] + (dx * dx + dz * dz).sqrt()
-      if ng < self.g_cost[nid] {
-        self.g_cost[nid] = ng
-        self.parent[nid] = u
-        if !self.open.contains(nid) {
-          self.open.push(nid)
-        }
-      }
-    }
-  }
-  if self.open.is_empty() {
-    self.done = true
-  }
-  self.done
-}
-
-///|
-/// Returns the completed corridor path, or `None` if unfinished or unreachable.
-pub fn SlicedPathQuery::path(self : SlicedPathQuery) -> Array[Int32]? {
-  self.result
 }

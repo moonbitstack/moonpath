@@ -12,7 +12,9 @@ test "grid navmesh astar around wall and funnel waypoints" {
   assert_eq(poly_path.length(), 13)
 
   let pts = @moonpath.find_path(mesh, start, goal)
-  assert_eq(pts.length(), 13)
+  assert_true(pts.length() >= 2 && pts.length() < poly_path.length())
+  assert_eq(pts[0], start)
+  assert_eq(pts[pts.length() - 1], goal)
 }
 
 ///|

@@ -1,146 +1,13 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
-// Any-angle line-of-sight Theta* pathfinding and large-scale RTS vector
-// FlowField integration over 2D obstacle grids.
+// Large-scale RTS vector FlowField integration: 4-neighbor BFS, weighted
+// 8-neighbor Eikonal fast marching, multi-source targets, crowd-density
+// congestion feedback, and bilinear continuous direction sampling.
 
 ///|
-fn grid_los(
-  cols : Int32,
-  rows : Int32,
-  blocked : Array[Bool],
-  x0 : Int32,
-  y0 : Int32,
-  x1 : Int32,
-  y1 : Int32,
-) -> Bool {
-  let dx = (x1 - x0).abs()
-  let dy = (y1 - y0).abs()
-  let sx = if x0 < x1 { 1 } else { -1 }
-  let sy = if y0 < y1 { 1 } else { -1 }
-  let mut err = dx - dy
-  let mut x = x0
-  let mut y = y0
-  for _step in 0..<(cols + rows + 4) {
-    if x < 0 || x >= cols || y < 0 || y >= rows || blocked[y * cols + x] {
-      return false
-    }
-    if x == x1 && y == y1 {
-      return true
-    }
-    let e2 = 2 * err
-    if e2 > -dy {
-      err = err - dy
-      x = x + sx
-    }
-    if e2 < dx {
-      err = err + dx
-      y = y + sy
-    }
-  }
-  false
-}
-
-///|
-/// Finds an any-angle shortest grid path using `Theta*` line-of-sight parent
-/// relaxation (strictly shorter than 8-neighbor grid A* on open fields).
-pub fn theta_star(
-  cols : Int32,
-  rows : Int32,
-  blocked_cells : ArrayView[(Int32, Int32)],
-  start : (Int32, Int32),
-  goal : (Int32, Int32),
-) -> Array[(Int32, Int32)]? {
-  let n = cols * rows
-  let blocked = Array::make(n, false)
-  for b in blocked_cells {
-    if b.0 >= 0 && b.0 < cols && b.1 >= 0 && b.1 < rows {
-      blocked[b.1 * cols + b.0] = true
-    }
-  }
-  let idx = fn(x : Int32, y : Int32) { y * cols + x }
-  let s_i = idx(start.0, start.1)
-  let g_i = idx(goal.0, goal.1)
-  if blocked[s_i] || blocked[g_i] {
-    return None
-  }
-  let g_score = Array::make(n, 1.0e30)
-  let parent = Array::make(n, -1)
-  let closed = Array::make(n, false)
-  g_score[s_i] = 0.0
-  parent[s_i] = s_i
-  let open : Array[Int32] = [s_i]
-  let dist = fn(ax : Int32, ay : Int32, bx : Int32, by : Int32) -> Double {
-    let dx = (bx - ax).to_double()
-    let dy = (by - ay).to_double()
-    (dx * dx + dy * dy).sqrt()
-  }
-  while !open.is_empty() {
-    let mut bi = 0
-    let mut best_f = 1.0e30
-    for i in 0..<open.length() {
-      let u = open[i]
-      let ux = u % cols
-      let uy = u / cols
-      let f = g_score[u] + dist(ux, uy, goal.0, goal.1)
-      if f < best_f {
-        best_f = f
-        bi = i
-      }
-    }
-    let u = open.remove(bi)
-    if u == g_i {
-      let path : Array[(Int32, Int32)] = []
-      let mut cur = g_i
-      while cur != parent[cur] {
-        path.push((cur % cols, cur / cols))
-        cur = parent[cur]
-      }
-      path.push(start)
-      path.rev_in_place()
-      return Some(path)
-    }
-    closed[u] = true
-    let ux = u % cols
-    let uy = u / cols
-    let pu = parent[u]
-    let px = pu % cols
-    let py = pu / cols
-    for dy in -1..<=1 {
-      for dx in -1..<=1 {
-        if dx == 0 && dy == 0 {
-          continue
-        }
-        let nx = ux + dx
-        let ny = uy + dy
-        if nx < 0 || nx >= cols || ny < 0 || ny >= rows {
-          continue
-        }
-        let v = idx(nx, ny)
-        if blocked[v] || closed[v] {
-          continue
-        }
-        let (cand_p, cand_g) = if grid_los(cols, rows, blocked, px, py, nx, ny) {
-          (pu, g_score[pu] + dist(px, py, nx, ny))
-        } else {
-          (u, g_score[u] + dist(ux, uy, nx, ny))
-        }
-        if cand_g < g_score[v] {
-          g_score[v] = cand_g
-          parent[v] = cand_p
-          if !open.contains(v) {
-            open.push(v)
-          }
-        }
-      }
-    }
-  }
-  None
-}
-
-///|
-/// Dijkstra integration flow field mapping every walkable cell to a unit
-/// steering direction toward a common goal cell (`O(1)` lookup per agent).
+/// Integration flow field mapping every walkable cell to a unit steering
+/// direction toward one or more goals (`O(1)` lookup per agent).
 pub struct FlowField {
   cols : Int32
   rows : Int32
@@ -149,7 +16,56 @@ pub struct FlowField {
 }
 
 ///|
-/// Builds a `FlowField` pointing toward `goal` avoiding `blocked_cells`.
+fn compute_gradient_dirs(
+  cols : Int32,
+  rows : Int32,
+  blocked : Array[Bool],
+  costs : Array[Double],
+) -> Array[@moonmath.Vec2] {
+  let n = cols * rows
+  let dirs = Array::make(n, @moonmath.Vec2::new(0.0, 0.0))
+  for y in 0..<rows {
+    for x in 0..<cols {
+      let i = y * cols + x
+      if blocked[i] || costs[i] <= 0.0 || costs[i] >= 1.0e20 {
+        continue
+      }
+      let cl = if x > 0 && !blocked[i - 1] && costs[i - 1] < 1.0e20 {
+        costs[i - 1]
+      } else {
+        costs[i] + 1.0
+      }
+      let cr = if x + 1 < cols && !blocked[i + 1] && costs[i + 1] < 1.0e20 {
+        costs[i + 1]
+      } else {
+        costs[i] + 1.0
+      }
+      let cu = if y > 0 && !blocked[i - cols] && costs[i - cols] < 1.0e20 {
+        costs[i - cols]
+      } else {
+        costs[i] + 1.0
+      }
+      let cd = if y + 1 < rows && !blocked[i + cols] && costs[i + cols] < 1.0e20 {
+        costs[i + cols]
+      } else {
+        costs[i] + 1.0
+      }
+      let gx = cl - cr
+      let gy = cu - cd
+      let len = (gx * gx + gy * gy).sqrt()
+      if len > 1.0e-8 {
+        dirs[i] = @moonmath.Vec2::new(
+          Float::from_double(gx / len),
+          Float::from_double(gy / len),
+        )
+      }
+    }
+  }
+  dirs
+}
+
+///|
+/// Builds a 4-neighbor unit-cost `FlowField` pointing toward `goal`.
 pub fn FlowField::build(
   cols : Int32,
   rows : Int32,
@@ -157,12 +73,7 @@ pub fn FlowField::build(
   goal : (Int32, Int32),
 ) -> FlowField {
   let n = cols * rows
-  let blocked = Array::make(n, false)
-  for b in blocked_cells {
-    if b.0 >= 0 && b.0 < cols && b.1 >= 0 && b.1 < rows {
-      blocked[b.1 * cols + b.0] = true
-    }
-  }
+  let blocked = make_blocked_mask(cols, rows, blocked_cells)
   let costs = Array::make(n, 1.0e30)
   let g_i = goal.1 * cols + goal.0
   costs[g_i] = 0.0
@@ -218,6 +129,115 @@ pub fn FlowField::build(
 }
 
 ///|
+/// Solves weighted Eikonal / 8-neighbor fast-marching flow field from one or more
+/// `goals` with optional per-cell terrain `weights` (default 1.0 everywhere).
+pub fn FlowField::build_multi(
+  cols : Int32,
+  rows : Int32,
+  blocked_cells : ArrayView[(Int32, Int32)],
+  goals : ArrayView[(Int32, Int32)],
+  weights~ : ArrayView[Double] = [],
+) -> FlowField {
+  let n = cols * rows
+  let blocked = make_blocked_mask(cols, rows, blocked_cells)
+  let costs = Array::make(n, 1.0e30)
+  let done = Array::make(n, false)
+  let pq = make_pq()
+  for g in goals {
+    if g.0 >= 0 && g.0 < cols && g.1 >= 0 && g.1 < rows {
+      let gi = g.1 * cols + g.0
+      if !blocked[gi] {
+        costs[gi] = 0.0
+        ignore(pq.insert((0.0, gi)))
+      }
+    }
+  }
+  let w_at = fn(idx : Int32) -> Double {
+    if idx >= 0 && idx < weights.length() {
+      let w = weights[idx]
+      if w > 0.01 {
+        w
+      } else {
+        0.01
+      }
+    } else {
+      1.0
+    }
+  }
+  while !pq.is_empty() {
+    let (_, u) = pq.pop().unwrap()
+    if done[u] {
+      continue
+    }
+    done[u] = true
+    let ux = u % cols
+    let uy = u / cols
+    for dy in -1..<=1 {
+      for dx in -1..<=1 {
+        if dx == 0 && dy == 0 {
+          continue
+        }
+        let nx = ux + dx
+        let ny = uy + dy
+        if nx < 0 || nx >= cols || ny < 0 || ny >= rows {
+          continue
+        }
+        let v = ny * cols + nx
+        if blocked[v] || done[v] {
+          continue
+        }
+        let base_step = if dx != 0 && dy != 0 {
+          1.4142135623730951
+        } else {
+          1.0
+        }
+        let cand = costs[u] + base_step * w_at(v)
+        if cand < costs[v] {
+          costs[v] = cand
+          ignore(pq.insert((cand, v)))
+        }
+      }
+    }
+  }
+  let dirs = compute_gradient_dirs(cols, rows, blocked, costs)
+  { cols, rows, costs, dirs, }
+}
+
+///|
+/// Builds a single-goal weighted Eikonal continuous-gradient flow field.
+pub fn FlowField::build_eikonal(
+  cols : Int32,
+  rows : Int32,
+  blocked_cells : ArrayView[(Int32, Int32)],
+  goal : (Int32, Int32),
+  weights~ : ArrayView[Double] = [],
+) -> FlowField {
+  FlowField::build_multi(cols, rows, blocked_cells, [goal], weights~)
+}
+
+///|
+/// Builds a flow field incorporating a live per-cell crowd density penalty
+/// so trailing units automatically detour around congested bottlenecks.
+pub fn FlowField::build_crowded(
+  cols : Int32,
+  rows : Int32,
+  blocked_cells : ArrayView[(Int32, Int32)],
+  goals : ArrayView[(Int32, Int32)],
+  density : ArrayView[Double],
+  density_weight~ : Double = 4.0,
+) -> FlowField {
+  let n = cols * rows
+  let weights = Array::make(n, 1.0)
+  for i = 0; i < n && i < density.length(); i = i + 1 {
+    let d = density[i]
+    if d > 0.0 {
+      weights[i] = 1.0 + d * density_weight
+    }
+  }
+  FlowField::build_multi(cols, rows, blocked_cells, goals, weights=weights[:])
+}
+
+///|
 /// Samples the unit flow direction at integer cell `(x, y)`.
 pub fn FlowField::direction(
   self : FlowField,
@@ -232,7 +252,54 @@ pub fn FlowField::direction(
 }
 
 ///|
-/// Returns the geodesic distance cost to the goal from cell `(x, y)`.
+/// Bilinearly samples and normalizes the continuous flow direction at `(pos.x, pos.y)`.
+pub fn FlowField::sample_direction(
+  self : FlowField,
+  pos : @moonmath.Vec2,
+) -> @moonmath.Vec2 {
+  if self.cols <= 0 || self.rows <= 0 {
+    return @moonmath.Vec2::new(0.0, 0.0)
+  }
+  let fx = if pos.x < 0.0F {
+    0.0F
+  } else if pos.x > Float::from_int(self.cols - 1) {
+    Float::from_int(self.cols - 1)
+  } else {
+    pos.x
+  }
+  let fy = if pos.y < 0.0F {
+    0.0F
+  } else if pos.y > Float::from_int(self.rows - 1) {
+    Float::from_int(self.rows - 1)
+  } else {
+    pos.y
+  }
+  let x0 = fx.floor().to_int()
+  let y0 = fy.floor().to_int()
+  let x1 = if x0 + 1 < self.cols { x0 + 1 } else { x0 }
+  let y1 = if y0 + 1 < self.rows { y0 + 1 } else { y0 }
+  let tx = fx - Float::from_int(x0)
+  let ty = fy - Float::from_int(y0)
+  let d00 = self.direction(x0, y0)
+  let d10 = self.direction(x1, y0)
+  let d01 = self.direction(x0, y1)
+  let d11 = self.direction(x1, y1)
+  let wx0 = d00.x * (1.0F - tx) + d10.x * tx
+  let wx1 = d01.x * (1.0F - tx) + d11.x * tx
+  let wy0 = d00.y * (1.0F - tx) + d10.y * tx
+  let wy1 = d01.y * (1.0F - tx) + d11.y * tx
+  let rx = wx0 * (1.0F - ty) + wx1 * ty
+  let ry = wy0 * (1.0F - ty) + wy1 * ty
+  let len = (rx * rx + ry * ry).sqrt()
+  if len > 1.0e-6 {
+    @moonmath.Vec2::new(rx / len, ry / len)
+  } else {
+    @moonmath.Vec2::new(0.0, 0.0)
+  }
+}
+
+///|
+/// Returns the geodesic distance cost to the nearest goal from cell `(x, y)`.
 pub fn FlowField::cost(self : FlowField, x : Int32, y : Int32) -> Double {
   if x >= 0 && x < self.cols && y >= 0 && y < self.rows {
     self.costs[y * self.cols + x]

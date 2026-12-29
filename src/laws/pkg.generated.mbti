@@ -4,7 +4,21 @@ package "moonbitstack/moonpath/laws"
 // Values
 pub fn law_agent_radius_pos(Int32) -> Bool
 
+pub fn law_chebyshev_le_manhattan(Int32, Int32) -> Bool
+
+pub fn law_flat3_index_in_bounds(Int32, Int32, Int32, Int32, Int32, Int32) -> Int32
+
+pub fn law_flat_index_in_bounds(Int32, Int32, Int32, Int32) -> Int32
+
+pub fn law_funnel_wedge_nonneg(Int32, Int32, Int32, Int32) -> Int32
+
 pub fn law_grid_index_bounds(Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_manhattan_triangle(Int32, Int32, Int32, Int32, Int32, Int32) -> Bool
+
+pub fn law_morton_roundtrip_3bit(Int32, Int32, Int32) -> Bool
+
+pub fn law_orca_reciprocal_half(Int32, Int32) -> Int32
 
 pub fn law_path_len_bound(Int32, Int32) -> Bool
 

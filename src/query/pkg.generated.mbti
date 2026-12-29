@@ -4,17 +4,41 @@ package "moonbitstack/moonpath/query"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonmath",
+  "moonbitstack/moonmath/spatial",
   "moonbitstack/moonpath/spec",
+  "moonbitstack/moonstl/heap",
 }
 
 // Values
+pub fn astar_grid8(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> (Array[(Int32, Int32)]?, Int32)
+
+pub fn build_nav_bvh(@spec.NavMesh) -> @spatial.Bvh3[Int32]
+
 pub fn distance_to_wall(@spec.NavMesh, Int32, @moonmath.Vec3, max_radius? : Float) -> Float
+
+pub fn extract_portals(@spec.NavMesh, ArrayView[Int32]) -> Array[@spec.PortalEdge]
 
 pub fn find_nearest_point(@spec.NavMesh, @moonmath.Vec3) -> (Int32, @moonmath.Vec3)?
 
+pub fn find_nearest_point_bvh(@spec.NavMesh, @spatial.Bvh3[Int32], @moonmath.Vec3) -> (Int32, @moonmath.Vec3)?
+
 pub fn find_poly(@spec.NavMesh, @moonmath.Vec3) -> Int32?
 
+pub fn find_poly_bvh(@spec.NavMesh, @spatial.Bvh3[Int32], @moonmath.Vec3) -> Int32?
+
 pub fn find_poly_path(@spec.NavMesh, Int32, Int32, filter? : &@spec.AreaCostFilter) -> Array[Int32]?
+
+pub fn find_poly_path_masked(@spec.NavMesh, Int32, Int32, ArrayView[UInt32], &@spec.AreaCostFilter, &@spec.AreaMaskFilter) -> Array[Int32]?
+
+pub fn grid_path_length(ArrayView[(Int32, Int32)]) -> Double
+
+pub fn jps(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> Array[(Int32, Int32)]?
+
+pub fn jps_stats(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> (Array[(Int32, Int32)]?, Int32)
+
+pub fn lazy_theta_star(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> Array[(Int32, Int32)]?
+
+pub fn lazy_theta_star_stats(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> (Array[(Int32, Int32)]?, Int32)
 
 pub fn move_along_surface(@spec.NavMesh, Int32, @moonmath.Vec3, @moonmath.Vec3) -> (@moonmath.Vec3, Int32)
 
@@ -23,6 +47,8 @@ pub fn raycast(@spec.NavMesh, Int32, @moonmath.Vec3, @moonmath.Vec3, steps? : In
 pub fn smooth_funnel(@spec.NavMesh, ArrayView[Int32], @moonmath.Vec3, @moonmath.Vec3) -> Array[@moonmath.Vec3]
 
 pub fn theta_star(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> Array[(Int32, Int32)]?
+
+pub fn theta_star_stats(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -> (Array[(Int32, Int32)]?, Int32)
 
 // Errors
 
@@ -34,8 +60,28 @@ pub struct FlowField {
   dirs : Array[@moonmath.Vec2]
 }
 pub fn FlowField::build(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32)) -> Self
+pub fn FlowField::build_crowded(Int32, Int32, ArrayView[(Int32, Int32)], ArrayView[(Int32, Int32)], ArrayView[Double], density_weight? : Double) -> Self
+pub fn FlowField::build_eikonal(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), weights? : ArrayView[Double]) -> Self
+pub fn FlowField::build_multi(Int32, Int32, ArrayView[(Int32, Int32)], ArrayView[(Int32, Int32)], weights? : ArrayView[Double]) -> Self
 pub fn FlowField::cost(Self, Int32, Int32) -> Double
 pub fn FlowField::direction(Self, Int32, Int32) -> @moonmath.Vec2
+pub fn FlowField::sample_direction(Self, @moonmath.Vec2) -> @moonmath.Vec2
+
+pub struct HpaGraph {
+  cols : Int32
+  rows : Int32
+  chunk_size : Int32
+  chunks_x : Int32
+  chunks_y : Int32
+  blocked : Array[Bool]
+  portals : Array[(Int32, Int32)]
+  adj : Array[Array[(Int32, Double)]]
+  dirty_chunks : Array[Bool]
+}
+pub fn HpaGraph::build(Int32, Int32, Int32, ArrayView[(Int32, Int32)]) -> Self
+pub fn HpaGraph::invalidate_chunk(Self, Int32, Int32) -> Unit
+pub fn HpaGraph::portal_count(Self) -> Int32
+pub fn HpaGraph::search(Self, (Int32, Int32), (Int32, Int32)) -> Array[(Int32, Int32)]?
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RayHit {
@@ -50,7 +96,8 @@ pub struct SlicedPathQuery {
   mesh : @spec.NavMesh
   start_poly : Int32
   goal_poly : Int32
-  open : Array[Int32]
+  filter : &@spec.AreaCostFilter
+  open : @heap.IndexHeap[(Double, Int32)]
   closed : Array[Bool]
   g_cost : Array[Double]
   parent : Array[Int32]
@@ -59,6 +106,7 @@ pub struct SlicedPathQuery {
 }
 pub fn SlicedPathQuery::path(Self) -> Array[Int32]?
 pub fn SlicedPathQuery::start(@spec.NavMesh, Int32, Int32) -> Self
+pub fn SlicedPathQuery::start_with_filter(@spec.NavMesh, Int32, Int32, &@spec.AreaCostFilter) -> Self
 pub fn SlicedPathQuery::step(Self, Int32) -> Bool
 
 // Type aliases

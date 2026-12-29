@@ -7,7 +7,13 @@ import {
 }
 
 // Values
-pub fn orca_3d(@moonmath.Vec3, @moonmath.Vec3, Float, Float, ArrayView[(@moonmath.Vec3, Float)]) -> @moonmath.Vec3
+pub fn merge_corridor_boxes(OctreeNav, ArrayView[(Int32, Int32, Int32)]) -> SafeCorridor3D
+
+pub fn morton_decode3(UInt64) -> (Int32, Int32, Int32)
+
+pub fn morton_encode3(Int32, Int32, Int32) -> UInt64
+
+pub fn orca_3d(@moonmath.Vec3, @moonmath.Vec3, Float, Float, ArrayView[(@moonmath.Vec3, Float)], time_horizon? : Float) -> @moonmath.Vec3
 
 // Errors
 
@@ -27,12 +33,15 @@ pub struct OctreeNav {
   nx : Int32
   ny : Int32
   nz : Int32
-  blocked : Array[Bool]
+  occupied : Map[UInt64, Bool]
 }
 pub fn OctreeNav::add_obstacle(Self, Aabb3, margin? : Float) -> Unit
 pub fn OctreeNav::find_corridor(Self, @moonmath.Vec3, @moonmath.Vec3) -> SafeCorridor3D?
+pub fn OctreeNav::is_cell_blocked(Self, Int32, Int32, Int32) -> Bool
 pub fn OctreeNav::is_free(Self, @moonmath.Vec3) -> Bool
+pub fn OctreeNav::memory_ratio(Self) -> Double
 pub fn OctreeNav::new(@moonmath.Vec3, Float, Int32, Int32, Int32) -> Self
+pub fn OctreeNav::occupied_count(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub struct SafeCorridor3D {

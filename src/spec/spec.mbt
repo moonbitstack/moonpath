@@ -1,4 +1,24 @@
 ///|
+/// Errors raised when navigation inputs or resource budgets are invalid.
+#derive(Eq, Debug)
+pub suberror PathError {
+  Refused(String)
+  Exceeded(String)
+}
+
+///|
+/// Constructs a `PathError::Refused` error.
+pub fn PathError::refused(msg : String) -> PathError {
+  PathError::Refused(msg)
+}
+
+///|
+/// Constructs a `PathError::Exceeded` error.
+pub fn PathError::exceeded(msg : String) -> PathError {
+  PathError::Exceeded(msg)
+}
+
+///|
 /// A walkable polygon of a navigation mesh: vertices in order, linked neighbours, area id and centre.
 #derive(Eq, Debug)
 pub(all) struct NavPoly {
@@ -7,6 +27,15 @@ pub(all) struct NavPoly {
   neighbors : Array[Int32]
   area : Int32
   center : @moonmath.Vec3
+}
+
+///|
+/// Shared portal edge between two consecutive corridor polygons ordered left-to-right.
+#derive(Eq, Debug)
+pub(all) struct PortalEdge {
+  neighbor : Int32
+  left : @moonmath.Vec3
+  right : @moonmath.Vec3
 }
 
 ///|
@@ -24,18 +53,53 @@ pub(open) trait AreaCostFilter {
 }
 
 ///|
-/// Unit-cost filter: every area id costs 1.0.
-pub struct DefaultAreaCost {}
+/// Filters polygon traversability by area id and capability bit flags.
+pub(open) trait AreaMaskFilter {
+  /// Returns `true` when an agent may traverse a polygon with `(area, flags)`.
+  fn pass_filter(Self, Int32, UInt32) -> Bool
+}
 
 ///|
-/// Creates a unit-cost filter.
+/// Unit-cost filter with optional include/exclude capability bit masks.
+pub struct DefaultAreaCost {
+  include_flags : UInt32
+  exclude_flags : UInt32
+}
+
+///|
+/// Creates a unit-cost filter that allows all polygons.
 pub fn DefaultAreaCost::new() -> DefaultAreaCost {
-  DefaultAreaCost::{ }
+  DefaultAreaCost::{ include_flags: 0xFFFFFFFFU, exclude_flags: 0U, }
+}
+
+///|
+/// Creates a unit-cost filter admitting polygons whose flags intersect
+/// `include_flags` and do not intersect `exclude_flags`.
+pub fn DefaultAreaCost::with_flags(
+  include_flags : UInt32,
+  exclude_flags : UInt32,
+) -> DefaultAreaCost {
+  DefaultAreaCost::{ include_flags, exclude_flags, }
 }
 
 ///|
 pub impl AreaCostFilter for DefaultAreaCost with fn cost(_self, _area) {
   1.0
+}
+
+///|
+pub impl AreaMaskFilter for DefaultAreaCost with fn pass_filter(
+  self,
+  _area,
+  flags,
+) {
+  if (flags & self.exclude_flags) != 0U {
+    return false
+  }
+  if flags == 0U && self.include_flags == 0xFFFFFFFFU {
+    return true
+  }
+  (flags & self.include_flags) != 0U
 }
 
 ///|

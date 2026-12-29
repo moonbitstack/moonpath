@@ -1,9 +1,8 @@
 // Copyright 2026 Leo Cheng
 // SPDX-License-Identifier: Apache-2.0
 
-// 3D volumetric sparse octree navigation (`OctreeNav`), Safe Flight Corridor
-// extraction (`SafeCorridor3D`), and 3D spherical ORCA avoidance (`orca_3d`) for
-// drones and underwater vehicles.
+// 3D volumetric sparse Morton-indexed octree navigation (`OctreeNav`) supporting
+// large sparse obstacle spaces without dense `nx * ny * nz` memory allocation.
 
 ///|
 /// Axis-aligned 3D bounding box.
@@ -55,19 +54,58 @@ pub fn SafeCorridor3D::boxes(self : SafeCorridor3D) -> Array[Aabb3] {
 }
 
 ///|
-/// 3D volumetric navigation space backed by an obstacle-free voxel/octree grid
-/// with inflation radius clearance.
+fn part1by2(v : UInt64) -> UInt64 {
+  let mut x = v & 0x1FFFFFUL
+  x = (x | (x << 32)) & 0x1F00000000FFFFUL
+  x = (x | (x << 16)) & 0x1F0000FF0000FFUL
+  x = (x | (x << 8)) & 0x100F00F00F00F00FUL
+  x = (x | (x << 4)) & 0x10C30C30C30C30C3UL
+  x = (x | (x << 2)) & 0x1249249249249249UL
+  x
+}
+
+///|
+fn compact1by2(v : UInt64) -> UInt64 {
+  let mut x = v & 0x1249249249249249UL
+  x = (x | (x >> 2)) & 0x10C30C30C30C30C3UL
+  x = (x | (x >> 4)) & 0x100F00F00F00F00FUL
+  x = (x | (x >> 8)) & 0x1F0000FF0000FFUL
+  x = (x | (x >> 16)) & 0x1F00000000FFFFUL
+  x = (x | (x >> 32)) & 0x1FFFFFUL
+  x
+}
+
+///|
+/// Interleaves non-negative 21-bit `(x, y, z)` coordinates into a 63-bit Morton code.
+pub fn morton_encode3(x : Int32, y : Int32, z : Int32) -> UInt64 {
+  part1by2(x.to_uint64()) |
+  (part1by2(y.to_uint64()) << 1) |
+  (part1by2(z.to_uint64()) << 2)
+}
+
+///|
+/// Decodes a 63-bit Morton code back to integer `(x, y, z)` voxel coordinates.
+pub fn morton_decode3(code : UInt64) -> (Int32, Int32, Int32) {
+  (
+    compact1by2(code).to_int(),
+    compact1by2(code >> 1).to_int(),
+    compact1by2(code >> 2).to_int(),
+  )
+}
+
+///|
+/// 3D volumetric navigation space backed by a sparse Morton-coded voxel map.
 pub struct OctreeNav {
   origin : @moonmath.Vec3
   voxel_size : Float
   nx : Int32
   ny : Int32
   nz : Int32
-  blocked : Array[Bool]
+  occupied : Map[UInt64, Bool]
 }
 
 ///|
-/// Creates an empty `OctreeNav` volume.
+/// Creates an empty sparse `OctreeNav` volume.
 pub fn OctreeNav::new(
   origin : @moonmath.Vec3,
   voxel_size : Float,
@@ -75,12 +113,48 @@ pub fn OctreeNav::new(
   ny : Int32,
   nz : Int32,
 ) -> OctreeNav {
-  { origin, voxel_size, nx, ny, nz, blocked: Array::make(nx * ny * nz, false), }
+  { origin, voxel_size, nx, ny, nz, occupied: Map([]), }
 }
 
 ///|
-fn OctreeNav::idx(self : OctreeNav, x : Int32, y : Int32, z : Int32) -> Int32 {
-  (z * self.ny + y) * self.nx + x
+/// Returns the number of occupied voxels stored in the sparse octree map.
+pub fn OctreeNav::occupied_count(self : OctreeNav) -> Int32 {
+  self.occupied.length()
+}
+
+///|
+/// Returns the ratio of occupied voxels to total dense grid volume.
+pub fn OctreeNav::memory_ratio(self : OctreeNav) -> Double {
+  let dense = self.nx.to_double() * self.ny.to_double() * self.nz.to_double()
+  if dense <= 0.0 {
+    0.0
+  } else {
+    self.occupied.length().to_double() / dense
+  }
+}
+
+///|
+fn OctreeNav::in_bounds(
+  self : OctreeNav,
+  x : Int32,
+  y : Int32,
+  z : Int32,
+) -> Bool {
+  x >= 0 && x < self.nx && y >= 0 && y < self.ny && z >= 0 && z < self.nz
+}
+
+///|
+/// Returns `true` when voxel `(x, y, z)` is occupied or out of bounds.
+pub fn OctreeNav::is_cell_blocked(
+  self : OctreeNav,
+  x : Int32,
+  y : Int32,
+  z : Int32,
+) -> Bool {
+  if !self.in_bounds(x, y, z) {
+    return true
+  }
+  self.occupied.get(morton_encode3(x, y, z)).unwrap_or(false)
 }
 
 ///|
@@ -104,7 +178,7 @@ fn OctreeNav::cell_box(
 }
 
 ///|
-/// Inserts an obstacle bounding box inflated by `margin`.
+/// Inserts an obstacle bounding box inflated by `margin` into only intersecting cells.
 pub fn OctreeNav::add_obstacle(
   self : OctreeNav,
   box : Aabb3,
@@ -122,11 +196,23 @@ pub fn OctreeNav::add_obstacle(
       box.max.z + margin,
     ),
   )
-  for z in 0..<self.nz {
-    for y in 0..<self.ny {
-      for x in 0..<self.nx {
+  let x0 = ((inflated.min.x - self.origin.x) / self.voxel_size).floor().to_int()
+  let y0 = ((inflated.min.y - self.origin.y) / self.voxel_size).floor().to_int()
+  let z0 = ((inflated.min.z - self.origin.z) / self.voxel_size).floor().to_int()
+  let x1 = ((inflated.max.x - self.origin.x) / self.voxel_size).ceil().to_int()
+  let y1 = ((inflated.max.y - self.origin.y) / self.voxel_size).ceil().to_int()
+  let z1 = ((inflated.max.z - self.origin.z) / self.voxel_size).ceil().to_int()
+  let cx0 = if x0 < 0 { 0 } else { x0 }
+  let cy0 = if y0 < 0 { 0 } else { y0 }
+  let cz0 = if z0 < 0 { 0 } else { z0 }
+  let cx1 = if x1 >= self.nx { self.nx - 1 } else { x1 }
+  let cy1 = if y1 >= self.ny { self.ny - 1 } else { y1 }
+  let cz1 = if z1 >= self.nz { self.nz - 1 } else { z1 }
+  for z = cz0; z <= cz1; z = z + 1 {
+    for y = cy0; y <= cy1; y = y + 1 {
+      for x = cx0; x <= cx1; x = x + 1 {
         if self.cell_box(x, y, z).intersects(inflated) {
-          self.blocked[self.idx(x, y, z)] = true
+          self.occupied[morton_encode3(x, y, z)] = true
         }
       }
     }
@@ -139,52 +225,51 @@ pub fn OctreeNav::is_free(self : OctreeNav, pt : @moonmath.Vec3) -> Bool {
   let x = ((pt.x - self.origin.x) / self.voxel_size).floor().to_int()
   let y = ((pt.y - self.origin.y) / self.voxel_size).floor().to_int()
   let z = ((pt.z - self.origin.z) / self.voxel_size).floor().to_int()
-  if x < 0 || x >= self.nx || y < 0 || y >= self.ny || z < 0 || z >= self.nz {
-    return false
-  }
-  !self.blocked[self.idx(x, y, z)]
+  !self.is_cell_blocked(x, y, z)
 }
 
 ///|
-/// Finds a collision-free 3D voxel path using 6-neighbor A* and returns its
-/// sequence of convex `SafeCorridor3D` boxes.
-pub fn OctreeNav::find_corridor(
+fn OctreeNav::find_voxel_path(
   self : OctreeNav,
   start : @moonmath.Vec3,
   goal : @moonmath.Vec3,
-) -> SafeCorridor3D? {
+) -> Array[(Int32, Int32, Int32)]? {
   let sx = ((start.x - self.origin.x) / self.voxel_size).floor().to_int()
   let sy = ((start.y - self.origin.y) / self.voxel_size).floor().to_int()
   let sz = ((start.z - self.origin.z) / self.voxel_size).floor().to_int()
   let gx = ((goal.x - self.origin.x) / self.voxel_size).floor().to_int()
   let gy = ((goal.y - self.origin.y) / self.voxel_size).floor().to_int()
   let gz = ((goal.z - self.origin.z) / self.voxel_size).floor().to_int()
-  if sx < 0 ||
-    sx >= self.nx ||
-    sy < 0 ||
-    sy >= self.ny ||
-    sz < 0 ||
-    sz >= self.nz ||
-    gx < 0 ||
-    gx >= self.nx ||
-    gy < 0 ||
-    gy >= self.ny ||
-    gz < 0 ||
-    gz >= self.nz {
+  if self.is_cell_blocked(sx, sy, sz) || self.is_cell_blocked(gx, gy, gz) {
     return None
   }
-  let s_i = self.idx(sx, sy, sz)
-  let g_i = self.idx(gx, gy, gz)
-  if self.blocked[s_i] || self.blocked[g_i] {
-    return None
+  let s_key = morton_encode3(sx, sy, sz)
+  let g_key = morton_encode3(gx, gy, gz)
+  let g_cost : Map[UInt64, Double] = Map([])
+  let parent : Map[UInt64, UInt64] = Map([])
+  let closed : Map[UInt64, Bool] = Map([])
+  g_cost[s_key] = 0.0
+  parent[s_key] = s_key
+  let pq : @heap.IndexHeap[(Double, UInt64)] = @heap.IndexHeap::new_by(cmp=fn(
+    a,
+    b,
+  ) {
+    if a.0 < b.0 {
+      -1
+    } else if a.0 > b.0 {
+      1
+    } else if a.1 < b.1 {
+      -1
+    } else if a.1 > b.1 {
+      1
+    } else {
+      0
+    }
+  })
+  let h = fn(x : Int32, y : Int32, z : Int32) -> Double {
+    ((x - gx).abs() + (y - gy).abs() + (z - gz).abs()).to_double()
   }
-  let total = self.nx * self.ny * self.nz
-  let g_cost = Array::make(total, 1.0e30)
-  let parent = Array::make(total, -1)
-  let closed = Array::make(total, false)
-  g_cost[s_i] = 0.0
-  parent[s_i] = s_i
-  let open : Array[Int32] = [s_i]
+  ignore(pq.insert((h(sx, sy, sz), s_key)))
   let dirs = [
     (1, 0, 0),
     (-1, 0, 0),
@@ -193,62 +278,41 @@ pub fn OctreeNav::find_corridor(
     (0, 0, 1),
     (0, 0, -1),
   ]
-  let unpack = fn(i : Int32) -> (Int32, Int32, Int32) {
-    let x = i % self.nx
-    let t = i / self.nx
-    let y = t % self.ny
-    let z = t / self.ny
-    (x, y, z)
-  }
-  while !open.is_empty() {
-    let mut bi = 0
-    let mut bf = 1.0e30
-    for oi in 0..<open.length() {
-      let u = open[oi]
-      let (ux, uy, uz) = unpack(u)
-      let h = (ux - gx).abs() + (uy - gy).abs() + (uz - gz).abs()
-      let f = g_cost[u] + h.to_double()
-      if f < bf {
-        bf = f
-        bi = oi
-      }
+  while !pq.is_empty() {
+    let (_, u) = pq.pop().unwrap()
+    if closed.get(u).unwrap_or(false) {
+      continue
     }
-    let u = open.remove(bi)
-    if u == g_i {
-      let boxes : Array[Aabb3] = []
-      let mut cur = g_i
-      while cur != parent[cur] {
-        let (cx, cy, cz) = unpack(cur)
-        boxes.push(self.cell_box(cx, cy, cz))
-        cur = parent[cur]
+    if u == g_key {
+      let cells : Array[(Int32, Int32, Int32)] = []
+      let mut cur = g_key
+      while cur != parent.get(cur).unwrap_or(cur) {
+        cells.push(morton_decode3(cur))
+        cur = parent.get(cur).unwrap_or(cur)
       }
-      boxes.push(self.cell_box(sx, sy, sz))
-      boxes.rev_in_place()
-      return Some({ boxes, })
+      cells.push((sx, sy, sz))
+      cells.rev_in_place()
+      return Some(cells)
     }
     closed[u] = true
-    let (ux, uy, uz) = unpack(u)
+    let (ux, uy, uz) = morton_decode3(u)
+    let ug = g_cost.get(u).unwrap_or(1.0e30)
     for d in dirs {
       let nx = ux + d.0
       let ny = uy + d.1
       let nz = uz + d.2
-      if nx >= 0 &&
-        nx < self.nx &&
-        ny >= 0 &&
-        ny < self.ny &&
-        nz >= 0 &&
-        nz < self.nz {
-        let v = self.idx(nx, ny, nz)
-        if !self.blocked[v] && !closed[v] {
-          let ng = g_cost[u] + 1.0
-          if ng < g_cost[v] {
-            g_cost[v] = ng
-            parent[v] = u
-            if !open.contains(v) {
-              open.push(v)
-            }
-          }
-        }
+      if self.is_cell_blocked(nx, ny, nz) {
+        continue
+      }
+      let v = morton_encode3(nx, ny, nz)
+      if closed.get(v).unwrap_or(false) {
+        continue
+      }
+      let ng = ug + 1.0
+      if ng < g_cost.get(v).unwrap_or(1.0e30) {
+        g_cost[v] = ng
+        parent[v] = u
+        ignore(pq.insert((ng + h(nx, ny, nz), v)))
       }
     }
   }
@@ -256,38 +320,15 @@ pub fn OctreeNav::find_corridor(
 }
 
 ///|
-/// Computes a 3D spherical reciprocal collision-avoidance velocity for a drone
-/// or underwater vehicle against nearby neighbor positions and radii.
-pub fn orca_3d(
-  pos : @moonmath.Vec3,
-  pref_vel : @moonmath.Vec3,
-  radius : Float,
-  max_speed : Float,
-  others : ArrayView[(@moonmath.Vec3, Float)],
-) -> @moonmath.Vec3 {
-  let mut vx = pref_vel.x
-  let mut vy = pref_vel.y
-  let mut vz = pref_vel.z
-  for other in others {
-    let dx = pos.x - other.0.x
-    let dy = pos.y - other.0.y
-    let dz = pos.z - other.0.z
-    let d2 = dx * dx + dy * dy + dz * dz
-    let min_sep = radius + other.1 + 0.25
-    if d2 < min_sep * min_sep && d2 > 1.0e-6 {
-      let d = d2.sqrt()
-      let push = (min_sep - d) / min_sep * max_speed * 1.6
-      vx = vx + dx / d * push
-      vy = vy + dy / d * push
-      vz = vz + dz / d * push
-    }
+/// Finds a collision-free 3D flight corridor using sparse Morton A* and greedy
+/// 6-axis convex box inflation.
+pub fn OctreeNav::find_corridor(
+  self : OctreeNav,
+  start : @moonmath.Vec3,
+  goal : @moonmath.Vec3,
+) -> SafeCorridor3D? {
+  match self.find_voxel_path(start, goal) {
+    Some(cells) => Some(merge_corridor_boxes(self, cells[:]))
+    None => None
   }
-  let s2 = vx * vx + vy * vy + vz * vz
-  if s2 > max_speed * max_speed && s2 > 1.0e-6 {
-    let s = max_speed / s2.sqrt()
-    vx = vx * s
-    vy = vy * s
-    vz = vz * s
-  }
-  @moonmath.Vec3::new(vx, vy, vz)
 }

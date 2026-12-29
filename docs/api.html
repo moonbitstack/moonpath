@@ -97,14 +97,14 @@
       <aside class="api-toc scroll" aria-label="Packages" data-zh-aria-label="包列表">
         <h2 data-zh="包">Packages</h2>
         <ol>
-          <li><a href="#pkg-moonpath">moonpath<span>4</span></a></li><li><a href="#pkg-spec">moonpath/spec<span>8</span></a></li><li><a href="#pkg-build">moonpath/build<span>25</span></a></li><li><a href="#pkg-query">moonpath/query<span>17</span></a></li><li><a href="#pkg-crowd">moonpath/crowd<span>15</span></a></li><li><a href="#pkg-octree">moonpath/octree<span>12</span></a></li><li><a href="#pkg-laws">moonpath/laws<span>5</span></a></li>
+          <li><a href="#pkg-moonpath">moonpath<span>4</span></a></li><li><a href="#pkg-spec">moonpath/spec<span>24</span></a></li><li><a href="#pkg-build">moonpath/build<span>36</span></a></li><li><a href="#pkg-query">moonpath/query<span>39</span></a></li><li><a href="#pkg-crowd">moonpath/crowd<span>18</span></a></li><li><a href="#pkg-octree">moonpath/octree<span>18</span></a></li><li><a href="#pkg-laws">moonpath/laws<span>12</span></a></li>
         </ol>
       </aside>
       <div class="api-main">
         <div class="api-searchbar">
           <label for="api-search" data-zh="筛选">Filter</label>
           <input id="api-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search functions, types, fields..." data-zh-placeholder="搜索函数、类型、字段……" aria-label="Filter API entries" data-zh-aria-label="筛选 API 条目">
-          <span class="api-match" id="api-match"><!--gen:api_items-->86<!--/gen--> entries</span>
+          <span class="api-match" id="api-match"><!--gen:api_items-->151<!--/gen--> entries</span>
         </div>
         <p class="api-empty" id="api-empty" data-zh="没有匹配的声明。">No declarations match this filter.</p>
         <section class="api-pkg" id="pkg-moonpath" data-pkg="moonpath">
@@ -168,7 +168,37 @@
 <h2><code>moonpath/spec</code></h2>
 <p class="api-pkg-desc">Shared contracts: NavMesh, NavPoly, CrowdAgent, DefaultAreaCost and the open AreaCostFilter and AvoidanceModel traits.</p>
 </div>
-<span class="api-count">8 declarations</span></div>
+<span class="api-count">24 declarations</span></div>
+<article class="api-item" id="api-spec-patherror" data-kind="enum" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PathError</code></h3>
+<span class="api-kind">enum</span>
+</div>
+<pre class="api-sig scroll"><code>pub suberror PathError {</code></pre>
+<p class="api-desc">Errors raised when navigation inputs or resource budgets are invalid.</p>
+</article>
+<article class="api-item" id="api-spec-patherror-exceeded" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PathError::exceeded</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn PathError::exceeded(String) -&gt; Self</code></pre>
+<p class="api-desc">Constructs a <code>PathError::Exceeded</code> error.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>msg</code></td><td>Error message.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-patherror-refused" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PathError::refused</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn PathError::refused(String) -&gt; Self</code></pre>
+<p class="api-desc">Constructs a <code>PathError::Refused</code> error.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>msg</code></td><td>Error message.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-spec-crowdagent" data-kind="type" data-pkg="spec">
 <div class="api-item-head">
 <h3><code>CrowdAgent</code></h3>
@@ -185,13 +215,51 @@
 <tr><td><code>max_speed</code></td><td><code>Float</code></td><td>Speed cap applied after avoidance.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-spec-crowdconfig" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>CrowdConfig</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct CrowdConfig {</code></pre>
+<p class="api-desc">Configuration parameters for ORCA crowd simulation.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>time_horizon</code></td><td><code>Float</code></td><td>Look-ahead time horizon in seconds.</td></tr>
+<tr><td><code>neighbor_dist</code></td><td><code>Float</code></td><td>Neighbor query radius.</td></tr>
+<tr><td><code>max_neighbors</code></td><td><code>Int32</code></td><td>Maximum considered neighbors.</td></tr>
+<tr><td><code>max_speed</code></td><td><code>Float</code></td><td>Default speed cap.</td></tr>
+<tr><td><code>wall_margin</code></td><td><code>Float</code></td><td>Static wall clearance margin.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-crowdconfig-default" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>CrowdConfig::default</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn CrowdConfig::default() -&gt; Self</code></pre>
+<p class="api-desc">Returns sensible default ORCA crowd parameters.</p>
+</article>
+<article class="api-item" id="api-spec-crowdconfig-validate" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>CrowdConfig::validate</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn CrowdConfig::validate(Self) -&gt; Unit raise PathError</code></pre>
+<p class="api-desc">Validates crowd simulation parameters.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Crowd configuration.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-spec-defaultareacost" data-kind="type" data-pkg="spec">
 <div class="api-item-head">
 <h3><code>DefaultAreaCost</code></h3>
 <span class="api-kind">struct</span>
 </div>
 <pre class="api-sig scroll"><code>pub struct DefaultAreaCost {</code></pre>
-<p class="api-desc">Unit-cost filter: every area id costs 1.0.</p>
+<p class="api-desc">Unit-cost filter with optional include/exclude capability bit masks.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>include_flags</code></td><td><code>UInt32</code></td><td>Required capability bit mask.</td></tr>
+<tr><td><code>exclude_flags</code></td><td><code>UInt32</code></td><td>Forbidden capability bit mask.</td></tr>
+</tbody></table>
 </article>
 <article class="api-item" id="api-spec-defaultareacost-new" data-kind="method" data-pkg="spec">
 <div class="api-item-head">
@@ -199,15 +267,72 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn DefaultAreaCost::new() -&gt; Self</code></pre>
-<p class="api-desc">Creates a unit-cost filter.</p>
+<p class="api-desc">Creates a unit-cost filter that allows all polygons.</p>
 </article>
-<article class="api-item" id="api-spec-impl-defaultareacost" data-kind="impl" data-pkg="spec">
+<article class="api-item" id="api-spec-defaultareacost-with-flags" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>DefaultAreaCost::with_flags</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn DefaultAreaCost::with_flags(UInt32, UInt32) -&gt; Self</code></pre>
+<p class="api-desc">Creates a unit-cost filter admitting polygons whose flags intersect <code>include_flags</code> and do not intersect <code>exclude_flags</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>include_flags</code></td><td>Required capability bit mask.</td></tr>
+<tr><td><code>exclude_flags</code></td><td>Forbidden capability bit mask.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-impl-pub-impl-areacostfilter-for-defaultareacost-defaultareacost" data-kind="impl" data-pkg="spec">
 <div class="api-item-head">
 <h3><code>DefaultAreaCost</code></h3>
 <span class="api-kind">impl</span>
 </div>
 <pre class="api-sig scroll"><code>pub impl AreaCostFilter for DefaultAreaCost</code></pre>
 <p class="api-desc">Implements AreaCostFilter with unit cost for every area id.</p>
+</article>
+<article class="api-item" id="api-spec-impl-pub-impl-areamaskfilter-for-defaultareacost-defaultareacost" data-kind="impl" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>DefaultAreaCost</code></h3>
+<span class="api-kind">impl</span>
+</div>
+<pre class="api-sig scroll"><code>pub impl AreaMaskFilter for DefaultAreaCost</code></pre>
+<p class="api-desc">Implements AreaCostFilter with unit cost for every area id.</p>
+</article>
+<article class="api-item" id="api-spec-navbuildconfig" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>NavBuildConfig</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct NavBuildConfig {</code></pre>
+<p class="api-desc">Configuration parameters for voxel-based NavMesh baking.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cell_size</code></td><td><code>Float</code></td><td>Voxel horizontal cell size.</td></tr>
+<tr><td><code>cell_height</code></td><td><code>Float</code></td><td>Voxel vertical cell height.</td></tr>
+<tr><td><code>agent_height</code></td><td><code>Float</code></td><td>Minimum agent headroom.</td></tr>
+<tr><td><code>agent_radius</code></td><td><code>Float</code></td><td>Agent clearance radius.</td></tr>
+<tr><td><code>max_climb</code></td><td><code>Float</code></td><td>Maximum step height.</td></tr>
+<tr><td><code>max_slope_deg</code></td><td><code>Float</code></td><td>Maximum walkable slope in degrees.</td></tr>
+<tr><td><code>max_voxels</code></td><td><code>Int32</code></td><td>Maximum allowed voxel count.</td></tr>
+<tr><td><code>max_merge_verts</code></td><td><code>Int32</code></td><td>Maximum vertices per merged polygon.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-navbuildconfig-default" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>NavBuildConfig::default</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn NavBuildConfig::default() -&gt; Self</code></pre>
+<p class="api-desc">Returns sensible default parameters for human-scale 3D navigation baking.</p>
+</article>
+<article class="api-item" id="api-spec-navbuildconfig-validate" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>NavBuildConfig::validate</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn NavBuildConfig::validate(Self) -&gt; Unit raise PathError</code></pre>
+<p class="api-desc">Validates baking dimensions and raises <code>PathError::Refused</code> on invalid values.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Build configuration.</td></tr>
+</tbody></table>
 </article>
 <article class="api-item" id="api-spec-navmesh" data-kind="type" data-pkg="spec">
 <div class="api-item-head">
@@ -235,6 +360,51 @@
 <tr><td><code>center</code></td><td><code>@moonmath.Vec3</code></td><td>Centre used by A* estimates and point lookup.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-spec-pathlimits" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PathLimits</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct PathLimits {</code></pre>
+<p class="api-desc">Resource limits guarding navigation baking and search routines.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>max_iters</code></td><td><code>Int32</code></td><td>Maximum search iterations.</td></tr>
+<tr><td><code>max_voxels</code></td><td><code>Int32</code></td><td>Maximum voxel count.</td></tr>
+<tr><td><code>max_polys</code></td><td><code>Int32</code></td><td>Maximum polygon count.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-pathlimits-default" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PathLimits::default</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn PathLimits::default() -&gt; Self</code></pre>
+<p class="api-desc">Returns conservative default resource limits.</p>
+</article>
+<article class="api-item" id="api-spec-pathlimits-validate" data-kind="method" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PathLimits::validate</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn PathLimits::validate(Self) -&gt; Unit raise PathError</code></pre>
+<p class="api-desc">Validates that all resource limits are strictly positive.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Resource limits.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-spec-portaledge" data-kind="type" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>PortalEdge</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct PortalEdge {</code></pre>
+<p class="api-desc">Shared portal edge between two consecutive corridor polygons ordered left-to-right.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>neighbor</code></td><td><code>Int32</code></td><td>Next polygon id across the portal.</td></tr>
+<tr><td><code>left</code></td><td><code>@moonmath.Vec3</code></td><td>Left portal endpoint.</td></tr>
+<tr><td><code>right</code></td><td><code>@moonmath.Vec3</code></td><td>Right portal endpoint.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-spec-areacostfilter" data-kind="trait" data-pkg="spec">
 <div class="api-item-head">
 <h3><code>AreaCostFilter</code></h3>
@@ -244,6 +414,17 @@
 <p class="api-desc">Prices entering a polygon by its area id; distances are multiplied by <code>cost(area)</code>.</p>
 <ul class="api-members">
 <li><code>fn cost(Self, Int32) -&gt; Double</code> &mdash; Multiplier applied to the distance of an edge that enters <code>area</code>.</li>
+</ul>
+</article>
+<article class="api-item" id="api-spec-areamaskfilter" data-kind="trait" data-pkg="spec">
+<div class="api-item-head">
+<h3><code>AreaMaskFilter</code></h3>
+<span class="api-kind">trait</span>
+</div>
+<pre class="api-sig scroll"><code>pub(open) trait AreaMaskFilter {</code></pre>
+<p class="api-desc">Filters polygon traversability by area id and capability bit flags.</p>
+<ul class="api-members">
+<li><code>fn pass_filter(Self, Int32, UInt32) -&gt; Bool</code> &mdash; Returns <code>true</code> when an agent may traverse a polygon with <code>(area, flags)</code>.</li>
 </ul>
 </article>
 <article class="api-item" id="api-spec-avoidancemodel" data-kind="trait" data-pkg="spec">
@@ -262,7 +443,7 @@
 <h2><code>moonpath/build</code></h2>
 <p class="api-pkg-desc">Grid NavMesh construction: VoxelConfig and build_grid_navmesh.</p>
 </div>
-<span class="api-count">25 declarations</span></div>
+<span class="api-count">36 declarations</span></div>
 <article class="api-item" id="api-build-build-compact-heightfield" data-kind="value" data-pkg="build">
 <div class="api-item-head">
 <h3><code>build_compact_heightfield</code></h3>
@@ -273,6 +454,18 @@
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>hf</code></td><td>Raw heightfield.</td></tr>
 <tr><td><code>agent_height?</code></td><td>Minimum headroom (default 1.6).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-build-detail-mesh" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_detail_mesh</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_detail_mesh(@spec.NavMesh, CompactHeightfield) -&gt; DetailMesh</code></pre>
+<p class="api-desc">Samples center and corner elevations from <code>chf</code> for each polygon in <code>mesh</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Merged navigation mesh.</td></tr>
+<tr><td><code>chf</code></td><td>Compact heightfield.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-build-build-distance-field" data-kind="value" data-pkg="build">
@@ -327,6 +520,18 @@
 <tr><td><code>max_climb?</code></td><td>Maximum step height (default 0.5).</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-build-build-poly-mesh" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>build_poly_mesh</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_poly_mesh(CompactHeightfield, max_climb? : Float) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">Merges co-planar, equal-area compact heightfield spans into convex rectangular polygons while preserving vertical layers (e.g. bridges).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>chf</code></td><td>Compact heightfield.</td></tr>
+<tr><td><code>max_climb?</code></td><td>Maximum step height (default 0.5).</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-build-build-regions" data-kind="value" data-pkg="build">
 <div class="api-item-head">
 <h3><code>build_regions</code></h3>
@@ -339,6 +544,18 @@
 <tr><td><code>max_climb?</code></td><td>Maximum step height (default 0.5).</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-build-douglas-peucker" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>douglas_peucker</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn douglas_peucker(ArrayView[@moonmath.Vec2], Float) -&gt; Array[@moonmath.Vec2]</code></pre>
+<p class="api-desc">Simplifies a 2D contour polyline using the Douglas-Peucker algorithm.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>pts</code></td><td>Input 2D polyline.</td></tr>
+<tr><td><code>eps</code></td><td>Simplification tolerance.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-build-erode-walkable-area" data-kind="value" data-pkg="build">
 <div class="api-item-head">
 <h3><code>erode_walkable_area</code></h3>
@@ -349,6 +566,32 @@
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>chf</code></td><td>Compact heightfield to erode.</td></tr>
 <tr><td><code>agent_radius?</code></td><td>Clearance radius (default 0.25).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-merge-grid-polys" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>merge_grid_polys</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn merge_grid_polys(Int32, Int32, Float, Array[(Int32, Int32)]) -&gt; @spec.NavMesh</code></pre>
+<p class="api-desc">Merges walkable grid cells into maximal axis-aligned convex rectangles with exact bidirectional shared-edge neighbor links.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>cell_size</code></td><td>Cell edge length.</td></tr>
+<tr><td><code>blocked</code></td><td>Blocked <code>(x, z)</code> cells.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-voxelize-checked" data-kind="value" data-pkg="build">
+<div class="api-item-head">
+<h3><code>voxelize_checked</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn voxelize_checked(ArrayView[Triangle3], @spec.NavBuildConfig) -&gt; Heightfield raise @spec.PathError</code></pre>
+<p class="api-desc">Validates <code>cfg</code>, enforces <code>max_voxels</code>, and voxelizes 3D triangles.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>tris</code></td><td>World-space triangles.</td></tr>
+<tr><td><code>cfg</code></td><td>Validated build configuration with voxel limit.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-build-voxelize-triangles" data-kind="value" data-pkg="build">
@@ -423,6 +666,29 @@
 <tr><td><code>radius</code></td><td><code>Float</code></td><td></td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-build-detailmesh" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>DetailMesh</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct DetailMesh {</code></pre>
+<p class="api-desc">Detailed surface elevation samples accompanying a merged <code>NavMesh</code>.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>samples</code></td><td><code>Array[DetailSample]</code></td><td>Collected surface height samples.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-detailsample" data-kind="type" data-pkg="build">
+<div class="api-item-head">
+<h3><code>DetailSample</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct DetailSample {</code></pre>
+<p class="api-desc">Height sample recorded inside a merged navigation polygon.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>poly_id</code></td><td><code>Int32</code></td><td>Owning polygon id.</td></tr>
+<tr><td><code>pos</code></td><td><code>@moonmath.Vec3</code></td><td>Sampled world-space position.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-build-heightfield" data-kind="type" data-pkg="build">
 <div class="api-item-head">
 <h3><code>Heightfield</code></h3>
@@ -450,6 +716,8 @@
 <tr><td><code>from_poly</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>to_poly</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>bidirectional</code></td><td><code>Bool</code></td><td></td></tr>
+<tr><td><code>radius</code></td><td><code>Float</code></td><td>Traversal clearance radius.</td></tr>
+<tr><td><code>area</code></td><td><code>Int32</code></td><td>Area id for cost filtering.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-build-solidspan" data-kind="type" data-pkg="build">
@@ -471,16 +739,22 @@
 <span class="api-kind">struct</span>
 </div>
 <pre class="api-sig scroll"><code>pub struct TileCache {</code></pre>
-<p class="api-desc">Dynamic tile cache managing grid dimensions, obstacles, and off-mesh links.</p>
+<p class="api-desc">Dynamic tile cache managing grid tiles, obstacles, dirty tracking, and links.</p>
 <table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>cols</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>rows</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>cell_size</code></td><td><code>Float</code></td><td></td></tr>
+<tr><td><code>tile_size</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>tiles_x</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>tiles_z</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>base_blocked</code></td><td><code>Array[(Int32, Int32)]</code></td><td></td></tr>
 <tr><td><code>boxes</code></td><td><code>Array[BoxObstacle]</code></td><td></td></tr>
 <tr><td><code>cylinders</code></td><td><code>Array[CylinderObstacle]</code></td><td></td></tr>
 <tr><td><code>links</code></td><td><code>Array[OffMeshLink]</code></td><td></td></tr>
+<tr><td><code>dirty</code></td><td><code>Array[Bool]</code></td><td></td></tr>
+<tr><td><code>tile_cells</code></td><td><code>Array[Array[(Int32, Int32)]]</code></td><td></td></tr>
 <tr><td><code>next_id</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>last_rebuilt</code></td><td><code>Int32</code></td><td></td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-build-tilecache-add-box" data-kind="method" data-pkg="build">
@@ -489,7 +763,7 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn TileCache::add_box(Self, Float, Float, Float, Float) -&gt; Int32</code></pre>
-<p class="api-desc">Adds a dynamic box obstacle and returns its handle id.</p>
+<p class="api-desc">Adds a dynamic box obstacle, marking only intersecting tiles dirty.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Tile cache.</td></tr>
 <tr><td><code>min_x</code></td><td>Minimum X.</td></tr>
@@ -504,7 +778,7 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn TileCache::add_cylinder(Self, Float, Float, Float) -&gt; Int32</code></pre>
-<p class="api-desc">Adds a dynamic cylinder obstacle and returns its handle id.</p>
+<p class="api-desc">Adds a dynamic cylinder obstacle, marking only intersecting tiles dirty.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Tile cache.</td></tr>
 <tr><td><code>cx</code></td><td>Center X.</td></tr>
@@ -526,6 +800,44 @@
 <tr><td><code>bidirectional?</code></td><td>Link both directions (default true).</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-build-tilecache-add-link-ex" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::add_link_ex</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::add_link_ex(Self, Int32, Int32, bidirectional? : Bool, radius? : Float, area? : Int32) -&gt; Unit</code></pre>
+<p class="api-desc">Registers an off-mesh link with explicit traversal radius and area id.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+<tr><td><code>from_poly</code></td><td>Source polygon id.</td></tr>
+<tr><td><code>to_poly</code></td><td>Destination polygon id.</td></tr>
+<tr><td><code>bidirectional?</code></td><td>Link both directions (default true).</td></tr>
+<tr><td><code>radius?</code></td><td>Traversal radius (default 0.5).</td></tr>
+<tr><td><code>area?</code></td><td>Area id (default 0).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-dirty-count" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::dirty_count</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::dirty_count(Self) -&gt; Int32</code></pre>
+<p class="api-desc">Returns the number of tiles currently marked dirty.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-build-tilecache-last-rebuilt-tiles" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::last_rebuilt_tiles</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::last_rebuilt_tiles(Self) -&gt; Int32</code></pre>
+<p class="api-desc">Returns how many tiles were rebuilt during the last <code>rebuild_dirty</code> call.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Tile cache.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-build-tilecache-new" data-kind="method" data-pkg="build">
 <div class="api-item-head">
 <h3><code>TileCache::new</code></h3>
@@ -540,13 +852,28 @@
 <tr><td><code>base_blocked?</code></td><td>Static blocked cells.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-build-tilecache-new-tiled" data-kind="method" data-pkg="build">
+<div class="api-item-head">
+<h3><code>TileCache::new_tiled</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn TileCache::new_tiled(Int32, Int32, Float, tile_size? : Int32, base_blocked? : Array[(Int32, Int32)]) -&gt; Self</code></pre>
+<p class="api-desc">Creates a tiled <code>TileCache</code> partitioned into <code>tile_size x tile_size</code> cell tiles.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>cell_size</code></td><td>Cell edge length.</td></tr>
+<tr><td><code>tile_size?</code></td><td>Tile width in cells (default 8).</td></tr>
+<tr><td><code>base_blocked?</code></td><td>Static blocked cells.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-build-tilecache-rebuild" data-kind="method" data-pkg="build">
 <div class="api-item-head">
 <h3><code>TileCache::rebuild</code></h3>
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn TileCache::rebuild(Self) -&gt; @spec.NavMesh</code></pre>
-<p class="api-desc">Rebuilds the active <code>NavMesh</code> with all current dynamic obstacles carved out and all off-mesh links connected.</p>
+<p class="api-desc">Rebuilds only dirty tiles, stitches all blocked cells and off-mesh links, and returns the updated <code>NavMesh</code>.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Tile cache.</td></tr>
 </tbody></table>
@@ -557,7 +884,7 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn TileCache::remove_obstacle(Self, Int32) -&gt; Unit</code></pre>
-<p class="api-desc">Removes a previously added box or cylinder obstacle by id.</p>
+<p class="api-desc">Removes a previously added box or cylinder obstacle by id and marks its tiles dirty.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Tile cache.</td></tr>
 <tr><td><code>id</code></td><td>Obstacle handle id.</td></tr>
@@ -609,7 +936,33 @@
 <h2><code>moonpath/query</code></h2>
 <p class="api-pkg-desc">Polygon lookup, A* corridor query with AreaCostFilter and funnel smoothing.</p>
 </div>
-<span class="api-count">17 declarations</span></div>
+<span class="api-count">39 declarations</span></div>
+<article class="api-item" id="api-query-astar-grid8" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>astar_grid8</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn astar_grid8(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; (Array[(Int32, Int32)]?, Int32)</code></pre>
+<p class="api-desc">Standard 8-neighbor grid A* with octile heuristic returning <code>(path, expanded)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-build-nav-bvh" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>build_nav_bvh</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn build_nav_bvh(@spec.NavMesh) -&gt; @spatial.Bvh3[Int32]</code></pre>
+<p class="api-desc">Builds a <code>@spatial.Bvh3</code> acceleration tree over all polygons in <code>mesh</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-query-distance-to-wall" data-kind="value" data-pkg="query">
 <div class="api-item-head">
 <h3><code>distance_to_wall</code></h3>
@@ -624,6 +977,18 @@
 <tr><td><code>max_radius?</code></td><td>Probe radius (default 10.0).</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-query-extract-portals" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>extract_portals</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn extract_portals(@spec.NavMesh, ArrayView[Int32]) -&gt; Array[@spec.PortalEdge]</code></pre>
+<p class="api-desc">Extracts the ordered left/right portal edges connecting consecutive polygons along <code>poly_path</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>poly_path</code></td><td>Corridor polygon ids.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-query-find-nearest-point" data-kind="value" data-pkg="query">
 <div class="api-item-head">
 <h3><code>find_nearest_point</code></h3>
@@ -633,6 +998,19 @@
 <p class="api-desc">Finds the nearest polygon id and its surface-projected point to <code>pt</code>.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>pt</code></td><td>Query point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-find-nearest-point-bvh" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>find_nearest_point_bvh</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_nearest_point_bvh(@spec.NavMesh, @spatial.Bvh3[Int32], @moonmath.Vec3) -&gt; (Int32, @moonmath.Vec3)?</code></pre>
+<p class="api-desc">Returns the nearest polygon id and surface-projected point using <code>Bvh3</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>bvh</code></td><td>Prebuilt BVH.</td></tr>
 <tr><td><code>pt</code></td><td>Query point.</td></tr>
 </tbody></table>
 </article>
@@ -648,18 +1026,118 @@
 <tr><td><code>pt</code></td><td>World-space query point.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-query-find-poly-bvh" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>find_poly_bvh</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_poly_bvh(@spec.NavMesh, @spatial.Bvh3[Int32], @moonmath.Vec3) -&gt; Int32?</code></pre>
+<p class="api-desc">Locates the polygon containing or closest to <code>pt</code> using a prebuilt <code>Bvh3</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>bvh</code></td><td>Prebuilt BVH.</td></tr>
+<tr><td><code>pt</code></td><td>Query point.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-query-find-poly-path" data-kind="value" data-pkg="query">
 <div class="api-item-head">
 <h3><code>find_poly_path</code></h3>
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn find_poly_path(@spec.NavMesh, Int32, Int32, filter? : &amp;@spec.AreaCostFilter) -&gt; Array[Int32]?</code></pre>
-<p class="api-desc">Finds a polygon corridor from <code>start_poly</code> to <code>goal_poly</code> with A* over the polygon graph. Costs are multiplied by <code>filter</code>; returns <code>None</code> for out-of-range ids or no route.</p>
+<p class="api-desc">Finds a polygon corridor from <code>start_poly</code> to <code>goal_poly</code> with binary-heap A*. Costs are multiplied by <code>filter</code>; returns <code>None</code> for out-of-range ids or no route.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>mesh</code></td><td>Navigation mesh to search.</td></tr>
 <tr><td><code>start_poly</code></td><td>Index of the start polygon.</td></tr>
 <tr><td><code>goal_poly</code></td><td>Index of the goal polygon.</td></tr>
 <tr><td><code>filter?</code></td><td>Area cost filter; defaults to DefaultAreaCost.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-find-poly-path-masked" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>find_poly_path_masked</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn find_poly_path_masked(@spec.NavMesh, Int32, Int32, ArrayView[UInt32], &amp;@spec.AreaCostFilter, &amp;@spec.AreaMaskFilter) -&gt; Array[Int32]?</code></pre>
+<p class="api-desc">Finds a polygon corridor honoring both area costs and capability bit masks.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>start_poly</code></td><td>Start polygon id.</td></tr>
+<tr><td><code>goal_poly</code></td><td>Goal polygon id.</td></tr>
+<tr><td><code>flags</code></td><td>Per-polygon capability bit flags.</td></tr>
+<tr><td><code>cost_filter</code></td><td>Area cost filter.</td></tr>
+<tr><td><code>mask_filter</code></td><td>Area mask filter.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-grid-path-length" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>grid_path_length</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn grid_path_length(ArrayView[(Int32, Int32)]) -&gt; Double</code></pre>
+<p class="api-desc">Computes total Euclidean length of a grid polyline path.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>path</code></td><td>Grid path cells.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-jps" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>jps</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn jps(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; Array[(Int32, Int32)]?</code></pre>
+<p class="api-desc">Finds an exact 8-neighbor shortest path using Jump Point Search (<code>JPS</code>).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-jps-stats" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>jps_stats</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn jps_stats(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; (Array[(Int32, Int32)]?, Int32)</code></pre>
+<p class="api-desc">Jump Point Search (Harabor &amp; Grastien, AAAI 2011) over an 8-neighbor uniform grid, returning <code>(jump_point_path, expanded_count)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-lazy-theta-star" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>lazy_theta_star</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn lazy_theta_star(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; Array[(Int32, Int32)]?</code></pre>
+<p class="api-desc">Finds an any-angle path using <code>Lazy Theta*</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-lazy-theta-star-stats" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>lazy_theta_star_stats</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn lazy_theta_star_stats(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; (Array[(Int32, Int32)]?, Int32)</code></pre>
+<p class="api-desc"><code>Lazy Theta*</code> (Nash et al., AAAI 2010): defers line-of-sight checks until node expansion, returning <code>(path, los_checks)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-query-move-along-surface" data-kind="value" data-pkg="query">
@@ -697,7 +1175,7 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn smooth_funnel(@spec.NavMesh, ArrayView[Int32], @moonmath.Vec3, @moonmath.Vec3) -&gt; Array[@moonmath.Vec3]</code></pre>
-<p class="api-desc">Turns a polygon path into points from <code>start</code> through interior polygon centres to <code>goal</code>. An empty polygon path yields an empty list.</p>
+<p class="api-desc">Pulls a string-tight geodesic waypoint chain through a polygon corridor using the Simple Stupid Funnel algorithm over shared 3D portal edges.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
 <tr><td><code>poly_path</code></td><td>Polygon corridor, usually returned by find_poly_path.</td></tr>
@@ -711,7 +1189,22 @@
 <span class="api-kind">function</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn theta_star(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; Array[(Int32, Int32)]?</code></pre>
-<p class="api-desc">Finds an any-angle shortest grid path using <code>Theta*</code> line-of-sight parent relaxation (strictly shorter than 8-neighbor grid A* on open fields).</p>
+<p class="api-desc">Finds an any-angle shortest grid path using heap-accelerated <code>Theta*</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-theta-star-stats" data-kind="value" data-pkg="query">
+<div class="api-item-head">
+<h3><code>theta_star_stats</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn theta_star_stats(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), (Int32, Int32)) -&gt; (Array[(Int32, Int32)]?, Int32)</code></pre>
+<p class="api-desc">Heap-accelerated any-angle <code>Theta*</code> returning <code>(path, los_checks)</code>.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>cols</code></td><td>Grid columns.</td></tr>
 <tr><td><code>rows</code></td><td>Grid rows.</td></tr>
@@ -726,7 +1219,7 @@
 <span class="api-kind">struct</span>
 </div>
 <pre class="api-sig scroll"><code>pub struct FlowField {</code></pre>
-<p class="api-desc">Dijkstra integration flow field mapping every walkable cell to a unit steering direction toward a common goal cell (<code>O(1)</code> lookup per agent).</p>
+<p class="api-desc">Integration flow field mapping every walkable cell to a unit steering direction toward one or more goals (<code>O(1)</code> lookup per agent).</p>
 <table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>cols</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>rows</code></td><td><code>Int32</code></td><td></td></tr>
@@ -740,12 +1233,58 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn FlowField::build(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32)) -&gt; Self</code></pre>
-<p class="api-desc">Builds a <code>FlowField</code> pointing toward <code>goal</code> avoiding <code>blocked_cells</code>.</p>
+<p class="api-desc">Builds a 4-neighbor unit-cost <code>FlowField</code> pointing toward <code>goal</code>.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>cols</code></td><td>Grid columns.</td></tr>
 <tr><td><code>rows</code></td><td>Grid rows.</td></tr>
 <tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
 <tr><td><code>goal</code></td><td>Target cell.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-build-crowded" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::build_crowded</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::build_crowded(Int32, Int32, ArrayView[(Int32, Int32)], ArrayView[(Int32, Int32)], ArrayView[Double], density_weight? : Double) -&gt; Self</code></pre>
+<p class="api-desc">Builds a flow field incorporating a live per-cell crowd density penalty so trailing units automatically detour around congested bottlenecks.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>goals</code></td><td>Target cells.</td></tr>
+<tr><td><code>density</code></td><td>Per-cell crowd density.</td></tr>
+<tr><td><code>density_weight?</code></td><td>Density penalty multiplier (default 4.0).</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-build-eikonal" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::build_eikonal</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::build_eikonal(Int32, Int32, ArrayView[(Int32, Int32)], (Int32, Int32), weights? : ArrayView[Double]) -&gt; Self</code></pre>
+<p class="api-desc">Builds a single-goal weighted Eikonal continuous-gradient flow field.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>goal</code></td><td>Target cell.</td></tr>
+<tr><td><code>weights?</code></td><td>Per-cell traversal weights.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-build-multi" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::build_multi</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::build_multi(Int32, Int32, ArrayView[(Int32, Int32)], ArrayView[(Int32, Int32)], weights? : ArrayView[Double]) -&gt; Self</code></pre>
+<p class="api-desc">Solves weighted Eikonal / 8-neighbor fast-marching flow field from one or more <code>goals</code> with optional per-cell terrain <code>weights</code> (default 1.0 everywhere).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+<tr><td><code>goals</code></td><td>Target cells.</td></tr>
+<tr><td><code>weights?</code></td><td>Per-cell traversal weights.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-query-flowfield-cost" data-kind="method" data-pkg="query">
@@ -754,7 +1293,7 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn FlowField::cost(Self, Int32, Int32) -&gt; Double</code></pre>
-<p class="api-desc">Returns the geodesic distance cost to the goal from cell <code>(x, y)</code>.</p>
+<p class="api-desc">Returns the geodesic distance cost to the nearest goal from cell <code>(x, y)</code>.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Flow field.</td></tr>
 <tr><td><code>x</code></td><td>Cell X.</td></tr>
@@ -772,6 +1311,88 @@
 <tr><td><code>self</code></td><td>Flow field.</td></tr>
 <tr><td><code>x</code></td><td>Cell X.</td></tr>
 <tr><td><code>y</code></td><td>Cell Y.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-flowfield-sample-direction" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>FlowField::sample_direction</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn FlowField::sample_direction(Self, @moonmath.Vec2) -&gt; @moonmath.Vec2</code></pre>
+<p class="api-desc">Bilinearly samples and normalizes the continuous flow direction at <code>(pos.x, pos.y)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Flow field.</td></tr>
+<tr><td><code>pos</code></td><td>Continuous 2D query position.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-hpagraph" data-kind="type" data-pkg="query">
+<div class="api-item-head">
+<h3><code>HpaGraph</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub struct HpaGraph {</code></pre>
+<p class="api-desc">Hierarchical Path-Finding A* (<code>HPA*</code>) border-portal abstract graph.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>rows</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>chunk_size</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>chunks_x</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>chunks_y</code></td><td><code>Int32</code></td><td></td></tr>
+<tr><td><code>blocked</code></td><td><code>Array[Bool]</code></td><td></td></tr>
+<tr><td><code>portals</code></td><td><code>Array[(Int32, Int32)]</code></td><td></td></tr>
+<tr><td><code>adj</code></td><td><code>Array[Array[(Int32, Double)]]</code></td><td></td></tr>
+<tr><td><code>dirty_chunks</code></td><td><code>Array[Bool]</code></td><td></td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-hpagraph-build" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>HpaGraph::build</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn HpaGraph::build(Int32, Int32, Int32, ArrayView[(Int32, Int32)]) -&gt; Self</code></pre>
+<p class="api-desc">Builds an <code>HpaGraph</code> over a <code>cols x rows</code> obstacle grid partitioned into <code>chunk_size x chunk_size</code> chunks with inter-chunk border portals.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>cols</code></td><td>Grid columns.</td></tr>
+<tr><td><code>rows</code></td><td>Grid rows.</td></tr>
+<tr><td><code>chunk_size</code></td><td>Chunk side length in cells.</td></tr>
+<tr><td><code>blocked_cells</code></td><td>Blocked <code>(x, y)</code> cells.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-hpagraph-invalidate-chunk" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>HpaGraph::invalidate_chunk</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn HpaGraph::invalidate_chunk(Self, Int32, Int32) -&gt; Unit</code></pre>
+<p class="api-desc">Marks a chunk dirty after dynamic obstacle edits inside chunk <code>(cx, cy)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>HPA* graph.</td></tr>
+<tr><td><code>cx</code></td><td>Chunk X index.</td></tr>
+<tr><td><code>cy</code></td><td>Chunk Y index.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-hpagraph-portal-count" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>HpaGraph::portal_count</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn HpaGraph::portal_count(Self) -&gt; Int32</code></pre>
+<p class="api-desc">Returns the number of abstract border portal nodes in the graph.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>HPA* graph.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-hpagraph-search" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>HpaGraph::search</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn HpaGraph::search(Self, (Int32, Int32), (Int32, Int32)) -&gt; Array[(Int32, Int32)]?</code></pre>
+<p class="api-desc">Searches across the abstract portal graph from <code>start</code> to <code>goal</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>HPA* graph.</td></tr>
+<tr><td><code>start</code></td><td>Start cell.</td></tr>
+<tr><td><code>goal</code></td><td>Goal cell.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-query-rayhit" data-kind="type" data-pkg="query">
@@ -795,12 +1416,13 @@
 <span class="api-kind">struct</span>
 </div>
 <pre class="api-sig scroll"><code>pub struct SlicedPathQuery {</code></pre>
-<p class="api-desc">Incremental frame-budgeted A* polygon corridor query returning the exact same path as <code>find_poly_path</code> when stepped to completion.</p>
+<p class="api-desc">Incremental frame-budgeted heap A* polygon corridor query returning the exact same path as <code>find_poly_path</code> when stepped to completion.</p>
 <table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>mesh</code></td><td><code>@spec.NavMesh</code></td><td></td></tr>
 <tr><td><code>start_poly</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>goal_poly</code></td><td><code>Int32</code></td><td></td></tr>
-<tr><td><code>open</code></td><td><code>Array[Int32]</code></td><td></td></tr>
+<tr><td><code>filter</code></td><td><code>&amp;@spec.AreaCostFilter</code></td><td></td></tr>
+<tr><td><code>open</code></td><td><code>@heap.IndexHeap[(Double, Int32)]</code></td><td></td></tr>
 <tr><td><code>closed</code></td><td><code>Array[Bool]</code></td><td></td></tr>
 <tr><td><code>g_cost</code></td><td><code>Array[Double]</code></td><td></td></tr>
 <tr><td><code>parent</code></td><td><code>Array[Int32]</code></td><td></td></tr>
@@ -825,11 +1447,25 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn SlicedPathQuery::start(@spec.NavMesh, Int32, Int32) -&gt; Self</code></pre>
-<p class="api-desc">Starts a new time-sliced A* corridor query.</p>
+<p class="api-desc">Starts a new time-sliced A* corridor query with default unit costs.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
 <tr><td><code>start_poly</code></td><td>Start polygon id.</td></tr>
 <tr><td><code>goal_poly</code></td><td>Goal polygon id.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-query-slicedpathquery-start-with-filter" data-kind="method" data-pkg="query">
+<div class="api-item-head">
+<h3><code>SlicedPathQuery::start_with_filter</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn SlicedPathQuery::start_with_filter(@spec.NavMesh, Int32, Int32, &amp;@spec.AreaCostFilter) -&gt; Self</code></pre>
+<p class="api-desc">Starts a new time-sliced A* corridor query using <code>filter</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+<tr><td><code>start_poly</code></td><td>Start polygon id.</td></tr>
+<tr><td><code>goal_poly</code></td><td>Goal polygon id.</td></tr>
+<tr><td><code>filter</code></td><td>Area cost filter.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-query-slicedpathquery-step" data-kind="method" data-pkg="query">
@@ -849,7 +1485,32 @@
 <h2><code>moonpath/crowd</code></h2>
 <p class="api-pkg-desc">OrcaAvoidance, static-wall ORCA, corridor progression, squad formations, and Crowd loop.</p>
 </div>
-<span class="api-count">15 declarations</span></div>
+<span class="api-count">18 declarations</span></div>
+<article class="api-item" id="api-crowd-agent-orca-line" data-kind="value" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>agent_orca_line</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn agent_orca_line(@spec.CrowdAgent, @spec.CrowdAgent, Float, Float) -&gt; OrcaLine</code></pre>
+<p class="api-desc">Builds the ORCA half-plane induced by one neighboring agent.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>agent</code></td><td>Active agent.</td></tr>
+<tr><td><code>other</code></td><td>Neighboring agent.</td></tr>
+<tr><td><code>time_horizon</code></td><td>Look-ahead horizon in seconds.</td></tr>
+<tr><td><code>dt</code></td><td>Time step in seconds.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-crowd-extract-boundary-walls" data-kind="value" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>extract_boundary_walls</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn extract_boundary_walls(@spec.NavMesh) -&gt; Array[WallSegment]</code></pre>
+<p class="api-desc">Extracts outer non-shared boundary wall segments from a 2D/3D <code>NavMesh</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>mesh</code></td><td>Navigation mesh.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-crowd-formation-offsets" data-kind="value" data-pkg="crowd">
 <div class="api-item-head">
 <h3><code>formation_offsets</code></h3>
@@ -868,8 +1529,8 @@
 <h3><code>orca_with_walls</code></h3>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig scroll"><code>pub fn orca_with_walls(@spec.CrowdAgent, ArrayView[@spec.CrowdAgent], ArrayView[WallSegment], Float) -&gt; @moonmath.Vec2</code></pre>
-<p class="api-desc">Computes a safe 2D velocity for <code>agent</code> respecting reciprocal neighbor separation AND hard clearance against static <code>walls</code>.</p>
+<pre class="api-sig scroll"><code>pub fn orca_with_walls(@spec.CrowdAgent, ArrayView[@spec.CrowdAgent], ArrayView[WallSegment], Float, time_horizon? : Float) -&gt; @moonmath.Vec2</code></pre>
+<p class="api-desc">Solves 2D ORCA velocity selection given neighbor agents and static walls.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>agent</code></td><td>Active agent.</td></tr>
 <tr><td><code>others</code></td><td>Neighboring agents.</td></tr>
@@ -905,7 +1566,7 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn Crowd::step(Self, Float, &amp;@spec.AvoidanceModel) -&gt; Unit</code></pre>
-<p class="api-desc">Asks <code>model</code> for every agent's safe velocity, then integrates all agents by <code>dt</code>.</p>
+<p class="api-desc">Asks <code>model</code> for every agent's safe velocity (using local neighbor culling when the crowd grows large), then integrates all agents by <code>dt</code>.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Crowd to advance.</td></tr>
 <tr><td><code>dt</code></td><td>Time step in seconds.</td></tr>
@@ -983,9 +1644,10 @@
 <span class="api-kind">struct</span>
 </div>
 <pre class="api-sig scroll"><code>pub struct OrcaAvoidance {</code></pre>
-<p class="api-desc">Local avoidance model that steers agents away from close neighbours and caps speed.</p>
+<p class="api-desc">Local avoidance model using true 2D ORCA velocity-space linear programming.</p>
 <table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>time_horizon</code></td><td><code>Float</code></td><td>Look-ahead horizon in seconds.</td></tr>
+<tr><td><code>walls</code></td><td><code>Array[WallSegment]</code></td><td>Static boundary wall segments.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-crowd-orcaavoidance-new" data-kind="method" data-pkg="crowd">
@@ -993,19 +1655,31 @@
 <h3><code>OrcaAvoidance::new</code></h3>
 <span class="api-kind">method</span>
 </div>
-<pre class="api-sig scroll"><code>pub fn OrcaAvoidance::new(time_horizon? : Float) -&gt; Self</code></pre>
+<pre class="api-sig scroll"><code>pub fn OrcaAvoidance::new(time_horizon? : Float, walls? : Array[WallSegment]) -&gt; Self</code></pre>
 <p class="api-desc">Creates an avoidance model with the given look-ahead <code>time_horizon</code> in seconds (default 2.0).</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>time_horizon?</code></td><td>Look-ahead horizon in seconds; default 2.0.</td></tr>
 </tbody></table>
 </article>
-<article class="api-item" id="api-crowd-impl-orcaavoidance" data-kind="impl" data-pkg="crowd">
+<article class="api-item" id="api-crowd-impl-pub-impl-spec-avoidancemodel-for-orcaavoidance-orcaavoidance" data-kind="impl" data-pkg="crowd">
 <div class="api-item-head">
 <h3><code>OrcaAvoidance</code></h3>
 <span class="api-kind">impl</span>
 </div>
 <pre class="api-sig scroll"><code>pub impl @spec.AvoidanceModel for OrcaAvoidance</code></pre>
 <p class="api-desc">Implements AvoidanceModel: steers away from close neighbours and caps speed.</p>
+</article>
+<article class="api-item" id="api-crowd-orcaline" data-kind="type" data-pkg="crowd">
+<div class="api-item-head">
+<h3><code>OrcaLine</code></h3>
+<span class="api-kind">struct</span>
+</div>
+<pre class="api-sig scroll"><code>pub(all) struct OrcaLine {</code></pre>
+<p class="api-desc">Oriented half-plane constraint <code>{ v | det(dir, v - point) &gt;= 0 }</code>.</p>
+<table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>point</code></td><td><code>@moonmath.Vec2</code></td><td>Point on half-plane boundary.</td></tr>
+<tr><td><code>dir</code></td><td><code>@moonmath.Vec2</code></td><td>Unit tangent direction of half-plane.</td></tr>
+</tbody></table>
 </article>
 <article class="api-item" id="api-crowd-wallsegment" data-kind="type" data-pkg="crowd">
 <div class="api-item-head">
@@ -1024,20 +1698,57 @@
 <h2><code>moonpath/octree</code></h2>
 <p class="api-pkg-desc">3D volumetric obstacle-inflated octree navigation, SafeCorridor3D, and orca_3d.</p>
 </div>
-<span class="api-count">12 declarations</span></div>
+<span class="api-count">18 declarations</span></div>
+<article class="api-item" id="api-octree-merge-corridor-boxes" data-kind="value" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>merge_corridor_boxes</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn merge_corridor_boxes(OctreeNav, ArrayView[(Int32, Int32, Int32)]) -&gt; SafeCorridor3D</code></pre>
+<p class="api-desc">Greedily inflates axis-aligned free boxes along all 6 faces along <code>cells</code> to compress a voxel path into a minimal overlapping <code>SafeCorridor3D</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>oct</code></td><td>Navigation volume.</td></tr>
+<tr><td><code>cells</code></td><td>Voxel path cells.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-morton-decode3" data-kind="value" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>morton_decode3</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn morton_decode3(UInt64) -&gt; (Int32, Int32, Int32)</code></pre>
+<p class="api-desc">Decodes a 63-bit Morton code back to integer <code>(x, y, z)</code> voxel coordinates.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>code</code></td><td>63-bit Morton code.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-morton-encode3" data-kind="value" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>morton_encode3</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn morton_encode3(Int32, Int32, Int32) -&gt; UInt64</code></pre>
+<p class="api-desc">Interleaves non-negative 21-bit <code>(x, y, z)</code> coordinates into a 63-bit Morton code.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td>X coordinate.</td></tr>
+<tr><td><code>y</code></td><td>Y coordinate.</td></tr>
+<tr><td><code>z</code></td><td>Z coordinate.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-octree-orca-3d" data-kind="value" data-pkg="octree">
 <div class="api-item-head">
 <h3><code>orca_3d</code></h3>
 <span class="api-kind">function</span>
 </div>
-<pre class="api-sig scroll"><code>pub fn orca_3d(@moonmath.Vec3, @moonmath.Vec3, Float, Float, ArrayView[(@moonmath.Vec3, Float)]) -&gt; @moonmath.Vec3</code></pre>
-<p class="api-desc">Computes a 3D spherical reciprocal collision-avoidance velocity for a drone or underwater vehicle against nearby neighbor positions and radii.</p>
+<pre class="api-sig scroll"><code>pub fn orca_3d(@moonmath.Vec3, @moonmath.Vec3, Float, Float, ArrayView[(@moonmath.Vec3, Float)], time_horizon? : Float) -&gt; @moonmath.Vec3</code></pre>
+<p class="api-desc">Computes a 3D spherical reciprocal ORCA collision-avoidance velocity by projecting <code>pref_vel</code> onto 3D velocity-obstacle half-space planes and iteratively resolving violations within the <code>max_speed</code> ball.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>pos</code></td><td>Agent position.</td></tr>
 <tr><td><code>pref_vel</code></td><td>Preferred 3D velocity.</td></tr>
 <tr><td><code>radius</code></td><td>Agent radius.</td></tr>
 <tr><td><code>max_speed</code></td><td>Speed limit.</td></tr>
 <tr><td><code>others</code></td><td>Neighbors as <code>(pos, radius)</code>.</td></tr>
+<tr><td><code>time_horizon?</code></td><td>Look-ahead horizon in seconds (default 2.0).</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-octree-aabb3" data-kind="type" data-pkg="octree">
@@ -1094,14 +1805,14 @@
 <span class="api-kind">struct</span>
 </div>
 <pre class="api-sig scroll"><code>pub struct OctreeNav {</code></pre>
-<p class="api-desc">3D volumetric navigation space backed by an obstacle-free voxel/octree grid with inflation radius clearance.</p>
+<p class="api-desc">3D volumetric navigation space backed by a sparse Morton-coded voxel map.</p>
 <table class="api-table"><thead><tr><th>Field</th><th>Type</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>origin</code></td><td><code>@moonmath.Vec3</code></td><td></td></tr>
 <tr><td><code>voxel_size</code></td><td><code>Float</code></td><td></td></tr>
 <tr><td><code>nx</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>ny</code></td><td><code>Int32</code></td><td></td></tr>
 <tr><td><code>nz</code></td><td><code>Int32</code></td><td></td></tr>
-<tr><td><code>blocked</code></td><td><code>Array[Bool]</code></td><td></td></tr>
+<tr><td><code>occupied</code></td><td><code>Map[UInt64, Bool]</code></td><td></td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-octree-octreenav-add-obstacle" data-kind="method" data-pkg="octree">
@@ -1110,7 +1821,7 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn OctreeNav::add_obstacle(Self, Aabb3, margin? : Float) -&gt; Unit</code></pre>
-<p class="api-desc">Inserts an obstacle bounding box inflated by <code>margin</code>.</p>
+<p class="api-desc">Inserts an obstacle bounding box inflated by <code>margin</code> into only intersecting cells.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Navigation volume.</td></tr>
 <tr><td><code>box</code></td><td>Obstacle AABB.</td></tr>
@@ -1123,11 +1834,25 @@
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn OctreeNav::find_corridor(Self, @moonmath.Vec3, @moonmath.Vec3) -&gt; SafeCorridor3D?</code></pre>
-<p class="api-desc">Finds a collision-free 3D voxel path using 6-neighbor A* and returns its sequence of convex <code>SafeCorridor3D</code> boxes.</p>
+<p class="api-desc">Finds a collision-free 3D flight corridor using sparse Morton A* and greedy 6-axis convex box inflation.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>self</code></td><td>Navigation volume.</td></tr>
 <tr><td><code>start</code></td><td>Start point.</td></tr>
 <tr><td><code>goal</code></td><td>Goal point.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav-is-cell-blocked" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::is_cell_blocked</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::is_cell_blocked(Self, Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Returns <code>true</code> when voxel <code>(x, y, z)</code> is occupied or out of bounds.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Navigation volume.</td></tr>
+<tr><td><code>x</code></td><td>Cell X.</td></tr>
+<tr><td><code>y</code></td><td>Cell Y.</td></tr>
+<tr><td><code>z</code></td><td>Cell Z.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-octree-octreenav-is-free" data-kind="method" data-pkg="octree">
@@ -1142,19 +1867,41 @@
 <tr><td><code>pt</code></td><td>Query point.</td></tr>
 </tbody></table>
 </article>
+<article class="api-item" id="api-octree-octreenav-memory-ratio" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::memory_ratio</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::memory_ratio(Self) -&gt; Double</code></pre>
+<p class="api-desc">Returns the ratio of occupied voxels to total dense grid volume.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Navigation volume.</td></tr>
+</tbody></table>
+</article>
 <article class="api-item" id="api-octree-octreenav-new" data-kind="method" data-pkg="octree">
 <div class="api-item-head">
 <h3><code>OctreeNav::new</code></h3>
 <span class="api-kind">method</span>
 </div>
 <pre class="api-sig scroll"><code>pub fn OctreeNav::new(@moonmath.Vec3, Float, Int32, Int32, Int32) -&gt; Self</code></pre>
-<p class="api-desc">Creates an empty <code>OctreeNav</code> volume.</p>
+<p class="api-desc">Creates an empty sparse <code>OctreeNav</code> volume.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>origin</code></td><td>Volume origin.</td></tr>
 <tr><td><code>voxel_size</code></td><td>Voxel edge size.</td></tr>
 <tr><td><code>nx</code></td><td>Cells along X.</td></tr>
 <tr><td><code>ny</code></td><td>Cells along Y.</td></tr>
 <tr><td><code>nz</code></td><td>Cells along Z.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-octree-octreenav-occupied-count" data-kind="method" data-pkg="octree">
+<div class="api-item-head">
+<h3><code>OctreeNav::occupied_count</code></h3>
+<span class="api-kind">method</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn OctreeNav::occupied_count(Self) -&gt; Int32</code></pre>
+<p class="api-desc">Returns the number of occupied voxels stored in the sparse octree map.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>self</code></td><td>Navigation volume.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-octree-safecorridor3d" data-kind="type" data-pkg="octree">
@@ -1182,9 +1929,9 @@
 </section><section class="api-pkg" id="pkg-laws" data-pkg="laws">
 <div class="api-pkg-head"><div>
 <h2><code>moonpath/laws</code></h2>
-<p class="api-pkg-desc">Five proved invariants checked by the formal proof pipeline.</p>
+<p class="api-pkg-desc">Twelve proved invariants checked by the formal proof pipeline.</p>
 </div>
-<span class="api-count">5 declarations</span></div>
+<span class="api-count">12 declarations</span></div>
 <article class="api-item" id="api-laws-law-agent-radius-pos" data-kind="value" data-pkg="laws">
 <div class="api-item-head">
 <h3><code>law_agent_radius_pos</code></h3>
@@ -1194,6 +1941,62 @@
 <p class="api-desc">Crowd agent collision radius is strictly positive.</p>
 <table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>radius_mm</code></td><td>Agent radius in millimetres.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-chebyshev-le-manhattan" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_chebyshev_le_manhattan</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_chebyshev_le_manhattan(Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Chebyshev distance never exceeds Manhattan distance (admissibility lower bound).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>dx</code></td><td>Delta X.</td></tr>
+<tr><td><code>dy</code></td><td>Delta Y.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-flat3-index-in-bounds" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_flat3_index_in_bounds</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_flat3_index_in_bounds(Int32, Int32, Int32, Int32, Int32, Int32) -&gt; Int32</code></pre>
+<p class="api-desc">Flattened 3D chunk index <code>(z * 16 + y) * 16 + x</code> stays within <code>[0, 16 * 16 * nz)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td>X index.</td></tr>
+<tr><td><code>y</code></td><td>Y index.</td></tr>
+<tr><td><code>z</code></td><td>Z index.</td></tr>
+<tr><td><code>nx</code></td><td>Volume width.</td></tr>
+<tr><td><code>ny</code></td><td>Volume height.</td></tr>
+<tr><td><code>nz</code></td><td>Volume depth.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-flat-index-in-bounds" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_flat_index_in_bounds</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_flat_index_in_bounds(Int32, Int32, Int32, Int32) -&gt; Int32</code></pre>
+<p class="api-desc">Flattened 2D tile-row index <code>z * 64 + x</code> stays strictly within <code>[0, 64 * depth)</code>.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td>Column index.</td></tr>
+<tr><td><code>z</code></td><td>Row index.</td></tr>
+<tr><td><code>width</code></td><td>Grid width.</td></tr>
+<tr><td><code>depth</code></td><td>Grid depth.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-funnel-wedge-nonneg" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_funnel_wedge_nonneg</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_funnel_wedge_nonneg(Int32, Int32, Int32, Int32) -&gt; Int32</code></pre>
+<p class="api-desc">Tightening the funnel wedge by replacing the left ray with <code>nl</code> keeps the wedge non-inverted (<code>cross(right - apex, nl - apex) &gt;= 0</code>).</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>rx</code></td><td>Right ray X.</td></tr>
+<tr><td><code>rz</code></td><td>Right ray Z.</td></tr>
+<tr><td><code>nlx</code></td><td>New left ray X.</td></tr>
+<tr><td><code>nlz</code></td><td>New left ray Z.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-laws-law-grid-index-bounds" data-kind="value" data-pkg="laws">
@@ -1208,6 +2011,47 @@
 <tr><td><code>c</code></td><td>Column index.</td></tr>
 <tr><td><code>rows</code></td><td>Number of rows.</td></tr>
 <tr><td><code>cols</code></td><td>Number of columns.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-manhattan-triangle" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_manhattan_triangle</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_manhattan_triangle(Int32, Int32, Int32, Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">Manhattan heuristic satisfies non-negativity and the triangle inequality.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>x1</code></td><td>First X.</td></tr>
+<tr><td><code>y1</code></td><td>First Y.</td></tr>
+<tr><td><code>x2</code></td><td>Second X.</td></tr>
+<tr><td><code>y2</code></td><td>Second Y.</td></tr>
+<tr><td><code>x3</code></td><td>Third X.</td></tr>
+<tr><td><code>y3</code></td><td>Third Y.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-morton-roundtrip-3bit" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_morton_roundtrip_3bit</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_morton_roundtrip_3bit(Int32, Int32, Int32) -&gt; Bool</code></pre>
+<p class="api-desc">3-bit-per-axis 3D Morton Z-order encode/decode is a bijection.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>x</code></td><td>X bit.</td></tr>
+<tr><td><code>y</code></td><td>Y bit.</td></tr>
+<tr><td><code>z</code></td><td>Z bit.</td></tr>
+</tbody></table>
+</article>
+<article class="api-item" id="api-laws-law-orca-reciprocal-half" data-kind="value" data-pkg="laws">
+<div class="api-item-head">
+<h3><code>law_orca_reciprocal_half</code></h3>
+<span class="api-kind">function</span>
+</div>
+<pre class="api-sig scroll"><code>pub fn law_orca_reciprocal_half(Int32, Int32) -&gt; Int32</code></pre>
+<p class="api-desc">Equal-weight reciprocal ORCA velocity shift splits correction <code>u</code> evenly so the post-adjustment relative velocity meets the required separation.</p>
+<table class="api-table"><thead><tr><th>Parameter</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>v_rel</code></td><td>Relative velocity.</td></tr>
+<tr><td><code>u</code></td><td>Even separation shift.</td></tr>
 </tbody></table>
 </article>
 <article class="api-item" id="api-laws-law-path-len-bound" data-kind="value" data-pkg="laws">
@@ -1276,7 +2120,7 @@
       <div class="foot-col">
         <h4 data-zh="版次">Edition</h4>
         <span data-zh="版本">Version</span>
-        <span><!--gen:version-->0.1.6<!--/gen--></span>
+        <span><!--gen:version-->0.2.0<!--/gen--></span>
         <span data-zh="修订：双主题">Revision: dual theme</span>
       </div>
     </div>

@@ -9,6 +9,13 @@ import {
 // Values
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub suberror PathError {
+  Refused(String)
+  Exceeded(String)
+}
+pub fn PathError::exceeded(String) -> Self
+pub fn PathError::refused(String) -> Self
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -21,10 +28,39 @@ pub(all) struct CrowdAgent {
   max_speed : Float
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct CrowdConfig {
+  time_horizon : Float
+  neighbor_dist : Float
+  max_neighbors : Int32
+  max_speed : Float
+  wall_margin : Float
+}
+pub fn CrowdConfig::default() -> Self
+pub fn CrowdConfig::validate(Self) -> Unit raise PathError
+
 pub struct DefaultAreaCost {
+  include_flags : UInt32
+  exclude_flags : UInt32
 }
 pub fn DefaultAreaCost::new() -> Self
+pub fn DefaultAreaCost::with_flags(UInt32, UInt32) -> Self
 pub impl AreaCostFilter for DefaultAreaCost
+pub impl AreaMaskFilter for DefaultAreaCost
+
+#derive(Eq, @debug.Debug)
+pub(all) struct NavBuildConfig {
+  cell_size : Float
+  cell_height : Float
+  agent_height : Float
+  agent_radius : Float
+  max_climb : Float
+  max_slope_deg : Float
+  max_voxels : Int32
+  max_merge_verts : Int32
+}
+pub fn NavBuildConfig::default() -> Self
+pub fn NavBuildConfig::validate(Self) -> Unit raise PathError
 
 #derive(Eq, @debug.Debug)
 pub(all) struct NavMesh {
@@ -40,11 +76,31 @@ pub(all) struct NavPoly {
   center : @moonmath.Vec3
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct PathLimits {
+  max_iters : Int32
+  max_voxels : Int32
+  max_polys : Int32
+}
+pub fn PathLimits::default() -> Self
+pub fn PathLimits::validate(Self) -> Unit raise PathError
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortalEdge {
+  neighbor : Int32
+  left : @moonmath.Vec3
+  right : @moonmath.Vec3
+}
+
 // Type aliases
 
 // Traits
 pub(open) trait AreaCostFilter {
   fn cost(Self, Int32) -> Double
+}
+
+pub(open) trait AreaMaskFilter {
+  fn pass_filter(Self, Int32, UInt32) -> Bool
 }
 
 pub(open) trait AvoidanceModel {

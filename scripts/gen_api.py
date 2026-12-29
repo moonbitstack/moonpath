@@ -29,7 +29,7 @@ PACKAGES = [
     ("moonpath/octree", SRC / "octree", "octree",
      "3D volumetric obstacle-inflated octree navigation, SafeCorridor3D, and orca_3d."),
     ("moonpath/laws", SRC / "laws", "laws",
-     "Five proved invariants checked by the formal proof pipeline."),
+     "Twelve proved invariants checked by the formal proof pipeline."),
 ]
 
 FUNC_PARAMS = {
@@ -138,7 +138,61 @@ FUNC_PARAMS = {
     "OctreeNav::add_obstacle": [("self", "Navigation volume."), ("box", "Obstacle AABB."), ("margin?", "Inflation margin (default 0.0).")],
     "OctreeNav::is_free": [("self", "Navigation volume."), ("pt", "Query point.")],
     "OctreeNav::find_corridor": [("self", "Navigation volume."), ("start", "Start point."), ("goal", "Goal point.")],
-    "orca_3d": [("pos", "Agent position."), ("pref_vel", "Preferred 3D velocity."), ("radius", "Agent radius."), ("max_speed", "Speed limit."), ("others", "Neighbors as `(pos, radius)`.")],
+    "orca_3d": [("pos", "Agent position."), ("pref_vel", "Preferred 3D velocity."), ("radius", "Agent radius."), ("max_speed", "Speed limit."), ("others", "Neighbors as `(pos, radius)`."), ("time_horizon?", "Look-ahead horizon in seconds (default 2.0).")],
+    "PathError::refused": [("msg", "Error message.")],
+    "PathError::exceeded": [("msg", "Error message.")],
+    "DefaultAreaCost::with_flags": [("include_flags", "Required capability bit mask."), ("exclude_flags", "Forbidden capability bit mask.")],
+    "PathLimits::default": [],
+    "PathLimits::validate": [("self", "Resource limits.")],
+    "NavBuildConfig::default": [],
+    "NavBuildConfig::validate": [("self", "Build configuration.")],
+    "CrowdConfig::default": [],
+    "CrowdConfig::validate": [("self", "Crowd configuration.")],
+    "douglas_peucker": [("pts", "Input 2D polyline."), ("eps", "Simplification tolerance.")],
+    "merge_grid_polys": [("cols", "Grid columns."), ("rows", "Grid rows."), ("cell_size", "Cell edge length."), ("blocked", "Blocked `(x, z)` cells.")],
+    "build_poly_mesh": [("chf", "Compact heightfield."), ("max_climb?", "Maximum step height (default 0.5).")],
+    "build_detail_mesh": [("mesh", "Merged navigation mesh."), ("chf", "Compact heightfield.")],
+    "voxelize_checked": [("tris", "World-space triangles."), ("cfg", "Validated build configuration with voxel limit.")],
+    "TileCache::new_tiled": [("cols", "Grid columns."), ("rows", "Grid rows."), ("cell_size", "Cell edge length."), ("tile_size?", "Tile width in cells (default 8)."), ("base_blocked?", "Static blocked cells.")],
+    "TileCache::dirty_count": [("self", "Tile cache.")],
+    "TileCache::last_rebuilt_tiles": [("self", "Tile cache.")],
+    "TileCache::add_link_ex": [("self", "Tile cache."), ("from_poly", "Source polygon id."), ("to_poly", "Destination polygon id."), ("bidirectional?", "Link both directions (default true)."), ("radius?", "Traversal radius (default 0.5)."), ("area?", "Area id (default 0).")],
+    "build_nav_bvh": [("mesh", "Navigation mesh.")],
+    "find_poly_bvh": [("mesh", "Navigation mesh."), ("bvh", "Prebuilt BVH."), ("pt", "Query point.")],
+    "find_nearest_point_bvh": [("mesh", "Navigation mesh."), ("bvh", "Prebuilt BVH."), ("pt", "Query point.")],
+    "find_poly_path_masked": [("mesh", "Navigation mesh."), ("start_poly", "Start polygon id."), ("goal_poly", "Goal polygon id."), ("flags", "Per-polygon capability bit flags."), ("cost_filter", "Area cost filter."), ("mask_filter", "Area mask filter.")],
+    "extract_portals": [("mesh", "Navigation mesh."), ("poly_path", "Corridor polygon ids.")],
+    "SlicedPathQuery::start_with_filter": [("mesh", "Navigation mesh."), ("start_poly", "Start polygon id."), ("goal_poly", "Goal polygon id."), ("filter", "Area cost filter.")],
+    "grid_path_length": [("path", "Grid path cells.")],
+    "theta_star_stats": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "lazy_theta_star_stats": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "lazy_theta_star": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "astar_grid8": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "jps_stats": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "jps": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "HpaGraph::build": [("cols", "Grid columns."), ("rows", "Grid rows."), ("chunk_size", "Chunk side length in cells."), ("blocked_cells", "Blocked `(x, y)` cells.")],
+    "HpaGraph::invalidate_chunk": [("self", "HPA* graph."), ("cx", "Chunk X index."), ("cy", "Chunk Y index.")],
+    "HpaGraph::portal_count": [("self", "HPA* graph.")],
+    "HpaGraph::search": [("self", "HPA* graph."), ("start", "Start cell."), ("goal", "Goal cell.")],
+    "FlowField::build_multi": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("goals", "Target cells."), ("weights?", "Per-cell traversal weights.")],
+    "FlowField::build_eikonal": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("goal", "Target cell."), ("weights?", "Per-cell traversal weights.")],
+    "FlowField::build_crowded": [("cols", "Grid columns."), ("rows", "Grid rows."), ("blocked_cells", "Blocked `(x, y)` cells."), ("goals", "Target cells."), ("density", "Per-cell crowd density."), ("density_weight?", "Density penalty multiplier (default 4.0).")],
+    "FlowField::sample_direction": [("self", "Flow field."), ("pos", "Continuous 2D query position.")],
+    "agent_orca_line": [("agent", "Active agent."), ("other", "Neighboring agent."), ("time_horizon", "Look-ahead horizon in seconds."), ("dt", "Time step in seconds.")],
+    "extract_boundary_walls": [("mesh", "Navigation mesh.")],
+    "morton_encode3": [("x", "X coordinate."), ("y", "Y coordinate."), ("z", "Z coordinate.")],
+    "morton_decode3": [("code", "63-bit Morton code.")],
+    "OctreeNav::occupied_count": [("self", "Navigation volume.")],
+    "OctreeNav::memory_ratio": [("self", "Navigation volume.")],
+    "OctreeNav::is_cell_blocked": [("self", "Navigation volume."), ("x", "Cell X."), ("y", "Cell Y."), ("z", "Cell Z.")],
+    "merge_corridor_boxes": [("oct", "Navigation volume."), ("cells", "Voxel path cells.")],
+    "law_flat_index_in_bounds": [("x", "Column index."), ("z", "Row index."), ("width", "Grid width."), ("depth", "Grid depth.")],
+    "law_flat3_index_in_bounds": [("x", "X index."), ("y", "Y index."), ("z", "Z index."), ("nx", "Volume width."), ("ny", "Volume height."), ("nz", "Volume depth.")],
+    "law_manhattan_triangle": [("x1", "First X."), ("y1", "First Y."), ("x2", "Second X."), ("y2", "Second Y."), ("x3", "Third X."), ("y3", "Third Y.")],
+    "law_chebyshev_le_manhattan": [("dx", "Delta X."), ("dy", "Delta Y.")],
+    "law_funnel_wedge_nonneg": [("rx", "Right ray X."), ("rz", "Right ray Z."), ("nlx", "New left ray X."), ("nlz", "New left ray Z.")],
+    "law_orca_reciprocal_half": [("v_rel", "Relative velocity."), ("u", "Even separation shift.")],
+    "law_morton_roundtrip_3bit": [("x", "X bit."), ("y", "Y bit."), ("z", "Z bit.")],
 }
 
 FIELD_DOCS = {
@@ -159,6 +213,35 @@ FIELD_DOCS = {
     "VoxelConfig.walkable_slope_deg": "Maximum walkable slope in degrees.",
     "Crowd.agents": "Agents managed by this crowd.",
     "OrcaAvoidance.time_horizon": "Look-ahead horizon in seconds.",
+    "OrcaAvoidance.walls": "Static boundary wall segments.",
+    "DefaultAreaCost.include_flags": "Required capability bit mask.",
+    "DefaultAreaCost.exclude_flags": "Forbidden capability bit mask.",
+    "PortalEdge.neighbor": "Next polygon id across the portal.",
+    "PortalEdge.left": "Left portal endpoint.",
+    "PortalEdge.right": "Right portal endpoint.",
+    "PathLimits.max_iters": "Maximum search iterations.",
+    "PathLimits.max_voxels": "Maximum voxel count.",
+    "PathLimits.max_polys": "Maximum polygon count.",
+    "NavBuildConfig.cell_size": "Voxel horizontal cell size.",
+    "NavBuildConfig.cell_height": "Voxel vertical cell height.",
+    "NavBuildConfig.agent_height": "Minimum agent headroom.",
+    "NavBuildConfig.agent_radius": "Agent clearance radius.",
+    "NavBuildConfig.max_climb": "Maximum step height.",
+    "NavBuildConfig.max_slope_deg": "Maximum walkable slope in degrees.",
+    "NavBuildConfig.max_voxels": "Maximum allowed voxel count.",
+    "NavBuildConfig.max_merge_verts": "Maximum vertices per merged polygon.",
+    "CrowdConfig.time_horizon": "Look-ahead time horizon in seconds.",
+    "CrowdConfig.neighbor_dist": "Neighbor query radius.",
+    "CrowdConfig.max_neighbors": "Maximum considered neighbors.",
+    "CrowdConfig.max_speed": "Default speed cap.",
+    "CrowdConfig.wall_margin": "Static wall clearance margin.",
+    "DetailSample.poly_id": "Owning polygon id.",
+    "DetailSample.pos": "Sampled world-space position.",
+    "DetailMesh.samples": "Collected surface height samples.",
+    "OffMeshLink.radius": "Traversal clearance radius.",
+    "OffMeshLink.area": "Area id for cost filtering.",
+    "OrcaLine.point": "Point on half-plane boundary.",
+    "OrcaLine.dir": "Unit tangent direction of half-plane.",
 }
 
 IMPL_DOCS = {
@@ -204,7 +287,7 @@ def extract_docs(directory):
             if trait_match:
                 trait = trait_match.group(1)
             if pending:
-                decl = re.match(r"pub(?:\([^)]*\))?\s+(?:fn|struct|enum|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", line)
+                decl = re.match(r"pub(?:\([^)]*\))?\s+(?:fn|struct|enum|suberror|trait)\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", line)
                 if decl:
                     docs[decl.group(1)] = " ".join(pending)
                 else:
@@ -239,8 +322,12 @@ def parse_mbti(short, directory):
             section = "traits"
             i += 1
             continue
-        if line.startswith("// Errors") or line.startswith("// Type aliases") or line.startswith("// Generated") or line.startswith("package "):
-            if line.startswith("// Errors") or line.startswith("// Type aliases"):
+        if line.startswith("// Errors"):
+            section = "errors"
+            i += 1
+            continue
+        if line.startswith("// Type aliases") or line.startswith("// Generated") or line.startswith("package "):
+            if line.startswith("// Type aliases"):
                 section = "none"
             i += 1
             continue
@@ -253,6 +340,14 @@ def parse_mbti(short, directory):
         if section == "values" and line.startswith("pub fn "):
             name = re.match(r"pub fn ([A-Za-z0-9_]+)", line).group(1)
             entries.append({"kind": "value", "name": name, "sig": line})
+        elif line.startswith("pub suberror "):
+            name = re.search(r"suberror\s+([A-Za-z0-9_]+)", line).group(1)
+            j = i + 1
+            while j < len(lines) and lines[j].strip() != "}":
+                j += 1
+            entries.append({"kind": "enum", "name": name, "sig": line})
+            i = j + 1
+            continue
         elif line.startswith("pub(all) enum ") or line.startswith("pub enum "):
             name = re.search(r"enum\s+([A-Za-z0-9_]+)", line).group(1)
             j = i + 1
@@ -272,7 +367,7 @@ def parse_mbti(short, directory):
             entries.append({"kind": "type", "name": name, "sig": line, "fields": fields})
             i = j + 1
             continue
-        elif section == "types" and line.startswith("pub fn "):
+        elif section in ("types", "errors") and line.startswith("pub fn "):
             name = re.match(r"pub fn ([A-Za-z0-9_:]+)", line).group(1)
             entries.append({"kind": "method", "name": name, "sig": line})
         elif line.startswith("pub impl "):
@@ -300,7 +395,7 @@ def slugify(name):
 def render_entry(short, entry, docs):
     kind = entry["kind"]
     name = entry["name"]
-    anchor = "api-" + short + "-" + ("impl-" if kind == "impl" else "") + slugify(name)
+    anchor = "api-" + short + "-" + ("impl-" + slugify(entry["sig"].split(" with ")[0]) + "-" if kind == "impl" else "") + slugify(name)
     sig = html.escape(" ".join(entry["sig"].split()), quote=False)
     parts = [
         f'<article class="api-item" id="{anchor}" data-kind="{kind}" data-pkg="{short}">',
